@@ -1,15 +1,15 @@
 human: {gene: PNPT1, uniprot: Q8TCS8}
-worm: {gene: pnpt-1, uniprot: Q965N3}
+model: {species: Caenorhabditis elegans, gene: pnpt-1, uniprot: Q965N3, display_name: C. elegans}
 variants: [V642del]
 numbering: precursor
 project:
   run_id: PNPT1_V642del_E615del
 sites:
   V642:
-    worm_residue: 615
-    worm_reference: E
-    worm_variants: [E615del]
+    model_residue: 615
+    model_reference: E
+    model_variants: [E615del]
     domains:
       human: [605, 664]
-      worm: [574, 642]
+      model: [574, 642]
 visualization: {mode: single, sites: [V642], alignment: local}

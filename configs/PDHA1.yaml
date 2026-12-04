@@ -1,14 +1,14 @@
 human: {gene: PDHA1, uniprot: P08559}
-worm: {gene: pdha-1, uniprot: P52899}
+model: {species: Caenorhabditis elegans, gene: pdha-1, uniprot: P52899, display_name: C. elegans}
 variants: [R378C, R378H]
 numbering: precursor
 project:
   run_id: PDHA1_R378
 sites:
   R378:
-    worm_residue: 372
-    worm_reference: R
-    worm_variants: [R372C, R372H]
+    model_residue: 372
+    model_reference: R
+    model_variants: [R372C, R372H]
     mature_aliases: [R349C, R349H]
 experimental_pdbs: [3EXE]
 visualization: {mode: single, sites: [R378], alignment: global}

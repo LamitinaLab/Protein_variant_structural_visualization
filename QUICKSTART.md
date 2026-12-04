@@ -14,9 +14,11 @@
 human:
   gene: PDHA1
   uniprot: P08559
-worm:
+model:
+  species: Caenorhabditis elegans
   gene: pdha-1
   uniprot: P52899
+  display_name: C. elegans
 variants:
   - R378C
   - R378H
@@ -32,10 +34,10 @@ Variants use one-letter missense notation (`R378C`) or single-residue deletion n
 ```yaml
 sites:
   R378:
-    worm_residue: 372
-    worm_reference: R
-    worm_variants: [R372C, R372H]
-    domains: {human: [32, 390], worm: [30, 397]}
+    model_residue: 372
+    model_reference: R
+    model_variants: [R372C, R372H]
+    domains: {human: [32, 390], model: [30, 397]}
     mature_aliases: [R349C, R349H]
 visualization: {mode: sequential, sites: all, alignment: global}
 experimental_pdbs: [3EXE]

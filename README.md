@@ -1,6 +1,6 @@
 # Protein variant structural visualization
 
-Start with [QUICKSTART.md](QUICKSTART.md), copy `configs/template.yaml` to a new project YAML, then open `protein_variant_visualization.ipynb` using the **Protein variants (.venv Python 3.12)** kernel. Set `CONFIG_FILE` in section 1 to your YAML file. The seven sections verify inputs, analyze each target site, record scientific approvals, generate figures and a preview, render the final movie on explicit request, and validate outputs.
+Start with [QUICKSTART.md](QUICKSTART.md), copy `configs/template.yaml` to a new project YAML, then open `protein_variant_visualization.ipynb` using the **Protein variants (.venv Python 3.12)** kernel. Set `CONFIG_FILE` in section 1 to your YAML file. The model section accepts any organism through `species`, `gene`, `uniprot`, and optional `display_name`; legacy `worm` configurations remain readable. The seven sections verify inputs, analyze each target site, record scientific approvals, generate figures and a preview, render the final movie on explicit request, and validate outputs.
 
 `archive_manager.ipynb` is the separate, explicit archive workflow. Set its active-run path to the run directory from the main notebook, inspect its readiness and dry run, then enable copy-only archive creation. Four validated archives are under `archive/`, including the reproducible YAML PDHA1 archive and the preserved legacy PDHA1 archive.
 

@@ -17,11 +17,12 @@ from src.run_config import configuration_template, load_configuration, save_conf
 AMINO=set('ACDEFGHIKLMNPQRSTVWY')
 VARIANT=re.compile(r'^([ACDEFGHIKLMNPQRSTVWY])([1-9][0-9]*)([ACDEFGHIKLMNPQRSTVWY]|del)$')
 SITE=re.compile(r'^([ACDEFGHIKLMNPQRSTVWY])([1-9][0-9]*)$')
-TOP={'human','worm','variants','numbering','project','sites','visualization','sequence','structural',
+TOP={'human','model','worm','variants','numbering','project','sites','visualization','sequence','structural',
      'rendering','animation','experimental_pdbs','interface_analysis'}
-PERSON={'gene','uniprot','name','label'}
+PERSON={'gene','uniprot','name','label','species','display_name'}
 PROJECT={'run_id','name','output_directory'}
-SITE_KEYS={'precursor_residue','reference_sequence','worm_residue','worm_reference','worm_variants',
+SITE_KEYS={'precursor_residue','reference_sequence','model_residue','model_reference','model_variants',
+           'worm_residue','worm_reference','worm_variants',
            'domains','historical_aliases','mature_aliases','alignment'}
 VISUAL={'mode','sites','alignment'}
 SEQUENCE={'matrix','gap_open','gap_extend','matrices','gap_settings'}
@@ -31,6 +32,12 @@ RENDERING={'protein_colors','highlight_colors','background','atom_radius','ca_ra
            'helix_width','strand_width'}
 ANIMATION={'movie_type','simplified_phases','detailed_phases','resolution','fps','preview_resolution',
            'preview_fps','crf','rotation_speed','initial_size_gain'}
+
+def _display_name(species):
+    """Return a concise label while retaining the configured scientific species."""
+    names={'caenorhabditis elegans':'C. elegans','mus musculus':'Mouse','rattus norvegicus':'Rat',
+           'danio rerio':'Zebrafish','drosophila melanogaster':'Drosophila'}
+    return names.get(species.strip().lower(),species)
 
 
 class StrictLoader(yaml.SafeLoader):
@@ -72,8 +79,9 @@ def _variant(value,where='variants'):
 
 
 def _bounds(value,where):
-    _keys(value,{'human','worm'},where)
-    if set(value)!={'human','worm'}:raise ValueError(f'{where} requires human and worm bounds.')
+    if 'worm' in value and 'model' not in value:value['model']=value.pop('worm')
+    _keys(value,{'human','model'},where)
+    if set(value)!={'human','model'}:raise ValueError(f'{where} requires human and model bounds.')
     for side,bounds in value.items():
         if not isinstance(bounds,list) or len(bounds)!=2 or any(not isinstance(x,int) or x<1 for x in bounds) or bounds[0]>bounds[1]:
             raise ValueError(f'{where}.{side} must be [positive_start, positive_end].')
@@ -125,13 +133,22 @@ def resolve_yaml(path,defaults_path=None,workspace=None):
     path=Path(path).expanduser().resolve()
     defaults_path=Path(defaults_path or Path(__file__).resolve().parents[1]/'configs/defaults.yaml').resolve()
     raw=_read(path);defaults=_read(defaults_path)
-    _keys(raw,TOP,'project YAML');_keys(defaults,{'schema_version','sequence','structural','rendering','animation','visualization'},'defaults')
+    _keys(raw,TOP,'project YAML')
+    if 'model' in raw and 'worm' in raw:
+        if raw['model'] != raw['worm']:
+            raise ValueError('Conflicting model and legacy worm sections; specify only model.')
+        raw.pop('worm')
+    elif 'worm' in raw:
+        raw['model']=raw.pop('worm')
+    if 'model' not in raw:
+        raise ValueError('Missing required model identifiers (legacy worm is accepted as an alias).')
+    _keys(defaults,{'schema_version','sequence','structural','rendering','animation','visualization'},'defaults')
     if defaults.get('schema_version')!=2:raise ValueError('defaults.yaml schema_version must be 2.')
     for key,allowed in [('sequence',SEQUENCE),('structural',STRUCTURAL),('rendering',RENDERING),
                         ('animation',ANIMATION),('visualization',VISUAL)]:
         _keys(defaults[key],allowed,f'defaults.{key}')
         if key in raw:_keys(raw[key],allowed,key)
-    for key in ('human','worm'):
+    for key in ('human','model'):
         if key not in raw:raise ValueError(f'Missing required {key} identifiers.')
         _keys(raw[key],PERSON,key)
         for field in ('gene','uniprot'):
@@ -139,6 +156,8 @@ def resolve_yaml(path,defaults_path=None,workspace=None):
                 raise ValueError(f'Missing required {key}.{field}.')
             if raw[key][field].startswith('YOUR_'):
                 raise ValueError(f'Replace template placeholder {key}.{field} before creating a run.')
+    if not isinstance(raw['model'].get('species','Caenorhabditis elegans'),str) or not raw['model'].get('species','Caenorhabditis elegans').strip():
+        raise ValueError('model.species must be a nonempty string.')
     if 'variants' not in raw or not isinstance(raw['variants'],list) or not raw['variants']:
         raise ValueError('variants must be a nonempty YAML list.')
     variants=[_variant(item,f'variants[{i}]') for i,item in enumerate(raw['variants'])]
@@ -158,6 +177,10 @@ def resolve_yaml(path,defaults_path=None,workspace=None):
     for key,settings in raw.get('sites',{}).items():
         if key not in grouped:raise ValueError(f'sites.{key} has no matching variant reference site.')
         _keys(settings,SITE_KEYS,f'sites.{key}')
+        for new,old in (('model_residue','worm_residue'),('model_reference','worm_reference'),('model_variants','worm_variants')):
+            if new in settings and old in settings and settings[new]!=settings[old]:
+                raise ValueError(f'sites.{key}.{new} conflicts with legacy {old}.')
+            if old in settings and new not in settings: settings[new]=settings[old]
         if settings.get('domains'):_bounds(settings['domains'],f'sites.{key}.domains')
         if settings.get('alignment') not in (None,'global','local'):
             raise ValueError(f'sites.{key}.alignment must be global or local.')
@@ -211,9 +234,11 @@ def resolve_yaml(path,defaults_path=None,workspace=None):
     config['output_directory']=str(output)
     config['human'].update(name=raw['human'].get('name') or f'Human {gene}',gene=gene,
         accession=raw['human']['uniprot'],species='Homo sapiens',label_prefix=raw['human'].get('label') or 'Human')
-    config['model'].update(name=raw['worm'].get('name') or f'C. elegans {raw["worm"]["gene"]}',
-        gene=raw['worm']['gene'],accession=raw['worm']['uniprot'],species='Caenorhabditis elegans',
-        label_prefix=raw['worm'].get('label') or 'C. elegans')
+    model=raw['model']; model_species=model.get('species','Caenorhabditis elegans')
+    model_label=model.get('display_name') or model.get('label') or _display_name(model_species)
+    config['model'].update(name=model.get('name') or f'{model_label} {model["gene"]}',
+        gene=model['gene'],accession=model['uniprot'],species=model_species,
+        label_prefix=model_label)
     for field in ('sequence','structural','rendering'):
         config[field].update(effective[field])
     config['animation'].update(effective['animation'])
@@ -237,39 +262,39 @@ def resolve_yaml(path,defaults_path=None,workspace=None):
                 raise ValueError(f'sites.{key}.precursor_residue conflicts with precursor numbering.')
             if settings.get('reference_sequence'):
                 raise ValueError(f'sites.{key}.reference_sequence is only used with mature numbering.')
-        worm_residue=settings.get('worm_residue');worm_ref=settings.get('worm_reference')
-        if worm_residue is not None and (not isinstance(worm_residue,int) or worm_residue<1):
-            raise ValueError(f'sites.{key}.worm_residue must be positive.')
-        if worm_ref is not None and (worm_ref not in AMINO or worm_residue is None):
-            raise ValueError(f'sites.{key}.worm_reference requires a valid worm_residue.')
-        worm_variants=settings.get('worm_variants',[])
-        if not isinstance(worm_variants,list):raise ValueError(f'sites.{key}.worm_variants must be a list.')
-        parsed_worm=[_variant(x,f'sites.{key}.worm_variants') for x in worm_variants]
-        if parsed_worm and (worm_residue is None or len(parsed_worm)!=len(items)):
-            raise ValueError(f'sites.{key}.worm_variants must match every human variant and require worm_residue.')
-        for i,variant in enumerate(parsed_worm):
-            if variant['position']!=worm_residue or variant['reference']!=worm_ref:
-                raise ValueError(f'sites.{key}.worm_variants conflicts with worm_residue/worm_reference.')
+        model_residue=settings.get('model_residue');model_ref=settings.get('model_reference')
+        if model_residue is not None and (not isinstance(model_residue,int) or model_residue<1):
+            raise ValueError(f'sites.{key}.model_residue must be positive.')
+        if model_ref is not None and (model_ref not in AMINO or model_residue is None):
+            raise ValueError(f'sites.{key}.model_reference requires a valid model_residue.')
+        model_variants=settings.get('model_variants',[])
+        if not isinstance(model_variants,list):raise ValueError(f'sites.{key}.model_variants must be a list.')
+        parsed_model=[_variant(x,f'sites.{key}.model_variants') for x in model_variants]
+        if parsed_model and (model_residue is None or len(parsed_model)!=len(items)):
+            raise ValueError(f'sites.{key}.model_variants must match every human variant and require model_residue.')
+        for i,variant in enumerate(parsed_model):
+            if variant['position']!=model_residue or variant['reference']!=model_ref:
+                raise ValueError(f'sites.{key}.model_variants conflicts with model_residue/model_reference.')
             if variant['type']!=items[i]['type']:
-                raise ValueError(f'sites.{key}.worm_variants[{i}] has a different variant type from the paired human variant.')
+                raise ValueError(f'sites.{key}.model_variants[{i}] has a different variant type from the paired human variant.')
         substitutions=[]
         for i,variant in enumerate(items):
             if variant['type']=='missense':
-                model_alt=parsed_worm[i]['alternate'] if parsed_worm else None
+                model_alt=parsed_model[i]['alternate'] if parsed_model else None
                 substitutions.append(dict(human_alt=variant['alternate'],model_alt=model_alt,
-                    human_variant=variant['notation'],model_variant=parsed_worm[i]['notation'] if parsed_worm else None))
+                    human_variant=variant['notation'],model_variant=parsed_model[i]['notation'] if parsed_model else None))
         descriptor=dict(human_residue=precursor,expected_human_aa=reference,
-            model_candidate_residue=worm_residue,expected_model_aa=worm_ref,
+            model_candidate_residue=model_residue,expected_model_aa=model_ref,
             type=items[0]['type'] if len({v['type'] for v in items})==1 else 'mixed',
             substitutions=substitutions,reported_residue=reported,numbering_convention=source_numbering,
             variant_notations=[v['notation'] for v in items],independent_variants=True,
             deletion_notations=[v['notation'] for v in items if v['type']=='deletion'],
-            model_variant_notations=[v['notation'] for v in parsed_worm],
-            model_deletion_notations=[v['notation'] for v in parsed_worm if v['type']=='deletion'],
+            model_variant_notations=[v['notation'] for v in parsed_model],
+            model_deletion_notations=[v['notation'] for v in parsed_model if v['type']=='deletion'],
             historical_aliases=settings.get('historical_aliases',[]),mature_aliases=settings.get('mature_aliases',[]),
             reference_sequence=str(source) if source_numbering=='mature' else None)
         if settings.get('domains'):descriptor['domains']={'human':settings['domains']['human'],
-            'model':settings['domains']['worm']}
+            'model':settings['domains']['model']}
         descriptors.append(descriptor)
     if len({d['human_residue'] for d in descriptors})!=len(descriptors):
         raise ValueError('Two reported sites map to the same precursor residue; group alternatives at one site.')
@@ -287,7 +312,7 @@ def resolve_yaml(path,defaults_path=None,workspace=None):
     config['source_yaml_sha256']=hashlib.sha256(path.read_bytes()).hexdigest()
     config['defaults_yaml_sha256']=hashlib.sha256(defaults_path.read_bytes()).hexdigest()
     validate_for_analysis(config)
-    summary=dict(run_id=run_id,run_directory=str(output),human=config['human'],worm=config['model'],
+    summary=dict(run_id=run_id,run_directory=str(output),human=config['human'],model=config['model'],
         variants=[v['notation'] for v in ordered],grouped_sites=[dict(reference=d['expected_human_aa'],
             precursor_residue=d['human_residue'],reported_residue=d['reported_residue'],
             alternatives=d['variant_notations']) for d in descriptors],

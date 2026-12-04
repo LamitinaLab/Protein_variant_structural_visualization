@@ -245,7 +245,7 @@ def _sequence_panels(config,root,selected,mode,alignment):
         ax.text(-5.7,2.65,f'{config["human"]["gene"]} {reports[n]["human_aa"]}{n} / {config["model"]["gene"]} {reports[n]["model_aa"]}{reports[n]["model_site"]}',
             color='white',fontsize=18)
         ax.text(-5.5,1.75,'Human',color='#73B8FF',fontsize=13)
-        ax.text(-5.5,.75,'Worm',color='#FFB36A',fontsize=13)
+        ax.text(-5.5,.75,config['model'].get('label_prefix',config['model']['species']),color='#FFB36A',fontsize=13)
         target_col=int(np.flatnonzero(section.human_residue.to_numpy()==n)[0])
         for index,(human_aa,model_aa) in enumerate(zip(hh,ww)):
             color='#F3E329' if index==target_col else ('#7054A0' if human_aa==model_aa and human_aa!='-' else '#474C56')

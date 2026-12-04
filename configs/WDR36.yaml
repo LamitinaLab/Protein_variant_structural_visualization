@@ -1,16 +1,16 @@
 human: {gene: WDR36, uniprot: Q8NI36}
-worm: {gene: Y45F10D.7, uniprot: O62477}
+model: {species: Caenorhabditis elegans, gene: Y45F10D.7, uniprot: O62477, display_name: C. elegans}
 variants: [N299S]
 numbering: precursor
 project:
   run_id: WDR36_N299S
 sites:
   N299:
-    worm_residue: 296
-    worm_reference: N
-    worm_variants: [N296S]
+    model_residue: 296
+    model_reference: N
+    model_variants: [N296S]
     domains:
       human: [30, 320]
-      worm: [39, 304]
+      model: [39, 304]
     historical_aliases: [N355S]
 visualization: {mode: single, sites: [N299], alignment: local}

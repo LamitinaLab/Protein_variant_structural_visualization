@@ -3,9 +3,11 @@
 human:
   gene: YOUR_HUMAN_GENE
   uniprot: YOUR_HUMAN_UNIPROT
-worm:
-  gene: YOUR_WORM_GENE
-  uniprot: YOUR_WORM_UNIPROT
+model:
+  species: YOUR_MODEL_SPECIES
+  gene: YOUR_MODEL_GENE
+  uniprot: YOUR_MODEL_UNIPROT
+  display_name: Optional display label
 variants:
   - N299S
 numbering: precursor
@@ -13,10 +15,10 @@ numbering: precursor
 # Optional site-specific settings, keyed by the reference residue in `variants`:
 # sites:
 #   N299:
-#     worm_residue: 296
-#     worm_reference: N
-#     worm_variants: [N296S]
-#     domains: {human: [30, 320], worm: [39, 304]}
+#     model_residue: 296
+#     model_reference: N
+#     model_variants: [N296S]
+#     domains: {human: [30, 320], model: [39, 304]}
 #     historical_aliases: [N355S]
 # For mature numbering, use numbering: mature and give precursor_residue
 # for EACH site. A verified reference sequence is required to reconcile numbering.
