@@ -1,0 +1,1402 @@
+[
+  {
+    "view": 1,
+    "azimuth": 0.0,
+    "elevation": -45.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.01544943820224719,
+    "human_residue_visible_fraction": 0.48602438299137674,
+    "worm_residue_visible_fraction": 0.6632387220622514,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.48602438299137674,
+    "projected_CA_separation_px": 17.222243655250985,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 22,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          619,
+          423,
+          949,
+          493
+        ],
+        "leader_length_pixels": 63.20091103718592,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          1070,
+          449,
+          1481,
+          519
+        ],
+        "leader_length_pixels": 114.08031034838086,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        -0.7160562413566233,
+        -0.6944563444512437,
+        0.07066714134334849
+      ],
+      [
+        -0.03764570935600595,
+        -0.0626700225259165,
+        -0.9973240540785548
+      ],
+      [
+        0.6970267281685175,
+        -0.7168004282420714,
+        0.018731959071996814
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_01.png"
+  },
+  {
+    "view": 2,
+    "azimuth": 60.0,
+    "elevation": -45.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.34103641456582634,
+    "human_residue_visible_fraction": 0.6645962732919255,
+    "worm_residue_visible_fraction": 0.6880282578529078,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.6645962732919255,
+    "projected_CA_separation_px": 14.936069505503546,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 487,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          546,
+          462,
+          876,
+          532
+        ],
+        "leader_length_pixels": 82.12410736341069,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          1011,
+          526,
+          1422,
+          596
+        ],
+        "leader_length_pixels": 43.53415268873346,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        -0.7618148812201038,
+        0.13009804626406965,
+        0.6345963954434907
+      ],
+      [
+        -0.640984068673865,
+        -0.29306833296992535,
+        -0.70940142085883
+      ],
+      [
+        0.0936883688506585,
+        -0.9471987386860801,
+        0.3066545922917216
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_02.png"
+  },
+  {
+    "view": 3,
+    "azimuth": 120.0,
+    "elevation": -45.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.03153468815697267,
+    "human_residue_visible_fraction": 0.4502859656841179,
+    "worm_residue_visible_fraction": 0.6607232799435881,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.4502859656841179,
+    "projected_CA_separation_px": 7.394930426733695,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 45,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          962,
+          432,
+          1292,
+          502
+        ],
+        "leader_length_pixels": 63.25580462205385,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          932,
+          346,
+          1343,
+          416
+        ],
+        "leader_length_pixels": 142.01002193633565,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        -0.045758639863480485,
+        0.8245543907153132,
+        0.5639292541001422
+      ],
+      [
+        -0.9706745780801207,
+        0.09666689241406856,
+        -0.22010537335555094
+      ],
+      [
+        -0.23600214055559726,
+        -0.5574635133020863,
+        0.7959506397950007
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_03.png"
+  },
+  {
+    "view": 4,
+    "azimuth": 180.0,
+    "elevation": -45.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.24284717376133985,
+    "human_residue_visible_fraction": 0.7408914043155288,
+    "worm_residue_visible_fraction": 0.7900514913047703,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.7408914043155288,
+    "projected_CA_separation_px": 13.402447622787106,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 348,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          699,
+          425,
+          1029,
+          495
+        ],
+        "leader_length_pixels": 67.86469573384818,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          1057,
+          608,
+          1468,
+          678
+        ],
+        "leader_length_pixels": 114.02151380249464,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        0.7160562413566234,
+        0.6944563444512437,
+        -0.07066714134334846
+      ],
+      [
+        -0.6970267281685175,
+        0.7168004282420712,
+        -0.018731959071996766
+      ],
+      [
+        0.03764570935600597,
+        0.06267002252591646,
+        0.9973240540785548
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_04.png"
+  },
+  {
+    "view": 5,
+    "azimuth": 240.0,
+    "elevation": -45.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.13110181311018132,
+    "human_residue_visible_fraction": 0.6338220252301398,
+    "worm_residue_visible_fraction": 0.858322817483079,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.6338220252301398,
+    "projected_CA_separation_px": 17.40324193203789,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 188,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          633,
+          619,
+          963,
+          689
+        ],
+        "leader_length_pixels": 62.03079058036566,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          497,
+          531,
+          908,
+          601
+        ],
+        "leader_length_pixels": 44.53415268873346,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        0.7618148812201041,
+        -0.13009804626406912,
+        -0.6345963954434904
+      ],
+      [
+        -0.09368836885065886,
+        0.9471987386860802,
+        -0.30665459229172143
+      ],
+      [
+        0.6409840686738647,
+        0.2930683329699254,
+        0.7094014208588303
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_05.png"
+  },
+  {
+    "view": 6,
+    "azimuth": 300.0,
+    "elevation": -45.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.11619718309859155,
+    "human_residue_visible_fraction": 0.5860187110187111,
+    "worm_residue_visible_fraction": 0.754220206601159,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.5860187110187111,
+    "projected_CA_separation_px": 15.857229509826698,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 165,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          554,
+          583,
+          884,
+          653
+        ],
+        "leader_length_pixels": 82.27134254978073,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          970,
+          409,
+          1381,
+          479
+        ],
+        "leader_length_pixels": 91.1314708162342,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        0.04575863986348042,
+        -0.8245543907153133,
+        -0.5639292541001422
+      ],
+      [
+        0.23600214055559732,
+        0.5574635133020863,
+        -0.7959506397950007
+      ],
+      [
+        0.9706745780801207,
+        -0.09666689241406862,
+        0.22010537335555097
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_06.png"
+  },
+  {
+    "view": 7,
+    "azimuth": 0.0,
+    "elevation": -15.0,
+    "human_CA_visible_fraction": 0.00700770847932726,
+    "worm_CA_visible_fraction": 0.052742616033755275,
+    "human_residue_visible_fraction": 0.5104347826086957,
+    "worm_residue_visible_fraction": 0.6793506493506494,
+    "minimum_CA_visibility": 0.00700770847932726,
+    "minimum_residue_visibility": 0.5104347826086957,
+    "projected_CA_separation_px": 15.589398813479754,
+    "human_CA_visible_pixels": 10,
+    "worm_CA_visible_pixels": 75,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          619,
+          424,
+          949,
+          494
+        ],
+        "leader_length_pixels": 63.5764084911331,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          1070,
+          447,
+          1481,
+          517
+        ],
+        "leader_length_pixels": 114.34492634751682,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        -0.7160562413566234,
+        -0.6944563444512436,
+        0.07066714134334849
+      ],
+      [
+        -0.3811155047300454,
+        0.30412638255784896,
+        -0.8730739461733124
+      ],
+      [
+        0.5848199990326836,
+        -0.6521023915641566,
+        -0.48243967462027787
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_07.png"
+  },
+  {
+    "view": 8,
+    "azimuth": 60.0,
+    "elevation": -15.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.23174157303370788,
+    "human_residue_visible_fraction": 0.17214654767496476,
+    "worm_residue_visible_fraction": 0.3006583760058522,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.17214654767496476,
+    "projected_CA_separation_px": 15.499492567002342,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 330,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          546,
+          459,
+          876,
+          529
+        ],
+        "leader_length_pixels": 82.39566374888878,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          1003,
+          463,
+          1414,
+          533
+        ],
+        "leader_length_pixels": 46.94506810545996,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        -0.7618148812201039,
+        0.1300980462640695,
+        0.6345963954434907
+      ],
+      [
+        -0.6019526713180056,
+        0.2197947479463281,
+        -0.7676869480903835
+      ],
+      [
+        -0.23935552687313547,
+        -0.9668323366196863,
+        -0.08913004331762453
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_08.png"
+  },
+  {
+    "view": 9,
+    "azimuth": 120.0,
+    "elevation": -15.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.24736472241742796,
+    "human_residue_visible_fraction": 0.802439024390244,
+    "worm_residue_visible_fraction": 0.5173753280839894,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.5173753280839894,
+    "projected_CA_separation_px": 2.4274005614108747,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 352,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          544,
+          525,
+          874,
+          595
+        ],
+        "leader_length_pixels": 85.11495395234647,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          971,
+          402,
+          1382,
+          472
+        ],
+        "leader_length_pixels": 90.99445623836947,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        -0.04575863986348062,
+        0.8245543907153132,
+        0.5639292541001423
+      ],
+      [
+        -0.7226277731473275,
+        0.3624477411865238,
+        -0.588592164732866
+      ],
+      [
+        -0.6897211381087134,
+        -0.43444411799549687,
+        0.5792607875431721
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_09.png"
+  },
+  {
+    "view": 10,
+    "azimuth": 180.0,
+    "elevation": -15.0,
+    "human_CA_visible_fraction": 0.0007032348804500703,
+    "worm_CA_visible_fraction": 0.11204481792717087,
+    "human_residue_visible_fraction": 0.7022448979591837,
+    "worm_residue_visible_fraction": 0.7492616656822209,
+    "minimum_CA_visibility": 0.0007032348804500703,
+    "minimum_residue_visibility": 0.7022448979591837,
+    "projected_CA_separation_px": 13.584524954744932,
+    "human_CA_visible_pixels": 1,
+    "worm_CA_visible_pixels": 160,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          551,
+          524,
+          881,
+          594
+        ],
+        "leader_length_pixels": 85.58080126361415,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          964,
+          403,
+          1375,
+          473
+        ],
+        "leader_length_pixels": 90.89953976962776,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        0.7160562413566233,
+        0.6944563444512437,
+        -0.07066714134334838
+      ],
+      [
+        -0.6224657083886894,
+        0.58943236903824,
+        -0.5148843794582771
+      ],
+      [
+        -0.3159112234384722,
+        0.4126740456842223,
+        0.8543419871013154
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_10.png"
+  },
+  {
+    "view": 11,
+    "azimuth": 240.0,
+    "elevation": -15.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.023792862141357594,
+    "human_residue_visible_fraction": 0.6910435497124076,
+    "worm_residue_visible_fraction": 0.8363636363636363,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.6910435497124076,
+    "projected_CA_separation_px": 16.73701283295396,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 34,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          560,
+          587,
+          890,
+          657
+        ],
+        "leader_length_pixels": 82.77962061475924,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          884,
+          392,
+          1295,
+          462
+        ],
+        "leader_length_pixels": 103.38061153353146,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        0.7618148812201041,
+        -0.1300980462640692,
+        -0.6345963954434906
+      ],
+      [
+        -0.4016285418007295,
+        0.6737640036497609,
+        -0.6202713775412055
+      ],
+      [
+        0.5082643024673467,
+        0.727403990739752,
+        0.4610323557986623
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_11.png"
+  },
+  {
+    "view": 12,
+    "azimuth": 300.0,
+    "elevation": -15.0,
+    "human_CA_visible_fraction": 0.0028011204481792717,
+    "worm_CA_visible_fraction": 0.018271257905832748,
+    "human_residue_visible_fraction": 0.5949351750878469,
+    "worm_residue_visible_fraction": 0.7874223602484473,
+    "minimum_CA_visibility": 0.0028011204481792717,
+    "minimum_residue_visibility": 0.5949351750878469,
+    "projected_CA_separation_px": 10.211544415076618,
+    "human_CA_visible_pixels": 4,
+    "worm_CA_visible_pixels": 26,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          554,
+          586,
+          884,
+          656
+        ],
+        "leader_length_pixels": 82.32463601692723,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          891,
+          393,
+          1302,
+          463
+        ],
+        "leader_length_pixels": 103.62847922624655,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        0.04575863986348031,
+        -0.8245543907153133,
+        -0.563929254100142
+      ],
+      [
+        -0.2809534399714074,
+        0.5311110104095653,
+        -0.7993661608987233
+      ],
+      [
+        0.9586299137029249,
+        0.19501577211556237,
+        -0.20735847506213478
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_12.png"
+  },
+  {
+    "view": 13,
+    "azimuth": 0.0,
+    "elevation": 15.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.0,
+    "human_residue_visible_fraction": 0.0888916439375155,
+    "worm_residue_visible_fraction": 0.16836514999282332,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.0888916439375155,
+    "projected_CA_separation_px": 13.584524954744822,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 0,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          546,
+          589,
+          876,
+          659
+        ],
+        "leader_length_pixels": 82.70111014992057,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          898,
+          390,
+          1309,
+          460
+        ],
+        "leader_length_pixels": 103.28163143713073,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        -0.7160562413566234,
+        -0.6944563444512436,
+        0.07066714134334849
+      ],
+      [
+        -0.6224657083886894,
+        0.58943236903824,
+        -0.5148843794582771
+      ],
+      [
+        0.3159112234384721,
+        -0.4126740456842224,
+        -0.8543419871013154
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_13.png"
+  },
+  {
+    "view": 14,
+    "azimuth": 60.0,
+    "elevation": 15.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.06088173547935619,
+    "human_residue_visible_fraction": 0.13169291338582678,
+    "worm_residue_visible_fraction": 0.15228655102500563,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.13169291338582678,
+    "projected_CA_separation_px": 16.73701283295391,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 87,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          546,
+          458,
+          876,
+          528
+        ],
+        "leader_length_pixels": 82.13813034332169,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          1011,
+          530,
+          1422,
+          600
+        ],
+        "leader_length_pixels": 43.53415268873346,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        -0.7618148812201039,
+        0.13009804626406954,
+        0.6345963954434906
+      ],
+      [
+        -0.4016285418007295,
+        0.6737640036497609,
+        -0.6202713775412056
+      ],
+      [
+        -0.508264302467347,
+        -0.727403990739752,
+        -0.4610323557986621
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_14.png"
+  },
+  {
+    "view": 15,
+    "azimuth": 120.0,
+    "elevation": 15.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.09894736842105263,
+    "human_residue_visible_fraction": 0.8490690032858708,
+    "worm_residue_visible_fraction": 0.7527168543766054,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.7527168543766054,
+    "projected_CA_separation_px": 10.211544415076599,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 141,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          544,
+          521,
+          874,
+          591
+        ],
+        "leader_length_pixels": 85.11495395234647,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          996,
+          596,
+          1407,
+          666
+        ],
+        "leader_length_pixels": 45.77932091718292,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        -0.045758639863480645,
+        0.8245543907153132,
+        0.5639292541001422
+      ],
+      [
+        -0.28095343997140737,
+        0.5311110104095653,
+        -0.7993661608987231
+      ],
+      [
+        -0.9586299137029248,
+        -0.19501577211556265,
+        0.20735847506213456
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_15.png"
+  },
+  {
+    "view": 16,
+    "azimuth": 180.0,
+    "elevation": 15.0,
+    "human_CA_visible_fraction": 0.02661064425770308,
+    "worm_CA_visible_fraction": 0.021141649048625793,
+    "human_residue_visible_fraction": 0.7396381578947369,
+    "worm_residue_visible_fraction": 0.7252598752598752,
+    "minimum_CA_visibility": 0.021141649048625793,
+    "minimum_residue_visibility": 0.7252598752598752,
+    "projected_CA_separation_px": 15.589398813479912,
+    "human_CA_visible_pixels": 38,
+    "worm_CA_visible_pixels": 30,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          551,
+          522,
+          881,
+          592
+        ],
+        "leader_length_pixels": 85.58080126361347,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          964,
+          405,
+          1375,
+          475
+        ],
+        "leader_length_pixels": 91.39192350868971,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        0.7160562413566233,
+        0.6944563444512437,
+        -0.0706671413433484
+      ],
+      [
+        -0.3811155047300454,
+        0.30412638255784896,
+        -0.8730739461733124
+      ],
+      [
+        -0.5848199990326837,
+        0.6521023915641565,
+        0.48243967462027787
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_16.png"
+  },
+  {
+    "view": 17,
+    "azimuth": 240.0,
+    "elevation": 15.0,
+    "human_CA_visible_fraction": 0.07541899441340782,
+    "worm_CA_visible_fraction": 0.0,
+    "human_residue_visible_fraction": 0.732175655368175,
+    "worm_residue_visible_fraction": 0.7560527122280111,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.732175655368175,
+    "projected_CA_separation_px": 15.499492567002122,
+    "human_CA_visible_pixels": 108,
+    "worm_CA_visible_pixels": 0,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          560,
+          589,
+          890,
+          659
+        ],
+        "leader_length_pixels": 82.88505766197984,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          505,
+          463,
+          916,
+          533
+        ],
+        "leader_length_pixels": 47.70647466333816,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        0.7618148812201041,
+        -0.1300980462640692,
+        -0.6345963954434906
+      ],
+      [
+        -0.6019526713180055,
+        0.2197947479463281,
+        -0.7676869480903835
+      ],
+      [
+        0.2393555268731352,
+        0.9668323366196863,
+        0.08913004331762475
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_17.png"
+  },
+  {
+    "view": 18,
+    "azimuth": 300.0,
+    "elevation": 15.0,
+    "human_CA_visible_fraction": 0.09500351864883885,
+    "worm_CA_visible_fraction": 0.0,
+    "human_residue_visible_fraction": 0.6088385682980277,
+    "worm_residue_visible_fraction": 0.9038817005545287,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.6088385682980277,
+    "projected_CA_separation_px": 2.4274005614110354,
+    "human_CA_visible_pixels": 135,
+    "worm_CA_visible_pixels": 0,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          627,
+          623,
+          957,
+          693
+        ],
+        "leader_length_pixels": 62.35167264768948,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          1062,
+          444,
+          1473,
+          514
+        ],
+        "leader_length_pixels": 113.71388602135006,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        0.045758639863480326,
+        -0.8245543907153133,
+        -0.563929254100142
+      ],
+      [
+        -0.7226277731473275,
+        0.36244774118652384,
+        -0.588592164732866
+      ],
+      [
+        0.6897211381087135,
+        0.4344441179954966,
+        -0.5792607875431723
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_18.png"
+  },
+  {
+    "view": 19,
+    "azimuth": 0.0,
+    "elevation": 45.0,
+    "human_CA_visible_fraction": 0.09187279151943463,
+    "worm_CA_visible_fraction": 0.0,
+    "human_residue_visible_fraction": 0.3622087784785687,
+    "worm_residue_visible_fraction": 0.46078670901539215,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.3622087784785687,
+    "projected_CA_separation_px": 13.402447622787085,
+    "human_CA_visible_pixels": 130,
+    "worm_CA_visible_pixels": 0,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          546,
+          592,
+          876,
+          662
+        ],
+        "leader_length_pixels": 82.71999932099499,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          977,
+          400,
+          1388,
+          470
+        ],
+        "leader_length_pixels": 90.93418993517561,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        -0.7160562413566234,
+        -0.6944563444512437,
+        0.07066714134334855
+      ],
+      [
+        -0.6970267281685175,
+        0.7168004282420712,
+        -0.01873195907199677
+      ],
+      [
+        -0.03764570935600602,
+        -0.06267002252591651,
+        -0.9973240540785548
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_19.png"
+  },
+  {
+    "view": 20,
+    "azimuth": 60.0,
+    "elevation": 45.0,
+    "human_CA_visible_fraction": 0.05174825174825175,
+    "worm_CA_visible_fraction": 0.0,
+    "human_residue_visible_fraction": 0.6589237320944638,
+    "worm_residue_visible_fraction": 0.35731850743077087,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.35731850743077087,
+    "projected_CA_separation_px": 17.40324193203789,
+    "human_CA_visible_pixels": 74,
+    "worm_CA_visible_pixels": 0,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          546,
+          457,
+          876,
+          527
+        ],
+        "leader_length_pixels": 82.25146808063134,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          1011,
+          531,
+          1422,
+          601
+        ],
+        "leader_length_pixels": 43.53415268873164,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        -0.7618148812201039,
+        0.1300980462640695,
+        0.6345963954434906
+      ],
+      [
+        -0.0936883688506586,
+        0.9471987386860802,
+        -0.30665459229172154
+      ],
+      [
+        -0.640984068673865,
+        -0.29306833296992535,
+        -0.7094014208588302
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_20.png"
+  },
+  {
+    "view": 21,
+    "azimuth": 120.0,
+    "elevation": 45.0,
+    "human_CA_visible_fraction": 0.0007047216349541931,
+    "worm_CA_visible_fraction": 0.011259676284306826,
+    "human_residue_visible_fraction": 0.5372173913043479,
+    "worm_residue_visible_fraction": 0.3352455716586151,
+    "minimum_CA_visibility": 0.0007047216349541931,
+    "minimum_residue_visibility": 0.3352455716586151,
+    "projected_CA_separation_px": 15.857229509826698,
+    "human_CA_visible_pixels": 1,
+    "worm_CA_visible_pixels": 16,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          625,
+          421,
+          955,
+          491
+        ],
+        "leader_length_pixels": 62.85577817925122,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          996,
+          599,
+          1407,
+          669
+        ],
+        "leader_length_pixels": 45.87532826753026,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        -0.04575863986348062,
+        0.8245543907153133,
+        0.5639292541001423
+      ],
+      [
+        0.23600214055559732,
+        0.5574635133020864,
+        -0.7959506397950006
+      ],
+      [
+        -0.9706745780801207,
+        0.0966668924140685,
+        -0.22010537335555108
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_21.png"
+  },
+  {
+    "view": 22,
+    "azimuth": 180.0,
+    "elevation": 45.0,
+    "human_CA_visible_fraction": 0.07654836464857341,
+    "worm_CA_visible_fraction": 0.0,
+    "human_residue_visible_fraction": 0.6849119466920514,
+    "worm_residue_visible_fraction": 0.6791661203618723,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.6791661203618723,
+    "projected_CA_separation_px": 17.222243655250885,
+    "human_CA_visible_pixels": 110,
+    "worm_CA_visible_pixels": 0,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          970,
+          423,
+          1300,
+          493
+        ],
+        "leader_length_pixels": 63.13886884049744,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          885,
+          670,
+          1296,
+          740
+        ],
+        "leader_length_pixels": 102.84621985859792,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        0.7160562413566233,
+        0.6944563444512438,
+        -0.07066714134334842
+      ],
+      [
+        -0.037645709356005905,
+        -0.06267002252591647,
+        -0.997324054078555
+      ],
+      [
+        -0.6970267281685175,
+        0.7168004282420712,
+        -0.018731959071996814
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_22.png"
+  },
+  {
+    "view": 23,
+    "azimuth": 240.0,
+    "elevation": 45.0,
+    "human_CA_visible_fraction": 0.11983181499649614,
+    "worm_CA_visible_fraction": 0.0,
+    "human_residue_visible_fraction": 0.5694822888283378,
+    "worm_residue_visible_fraction": 0.3828478378867378,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.3828478378867378,
+    "projected_CA_separation_px": 14.93606950550355,
+    "human_CA_visible_pixels": 171,
+    "worm_CA_visible_pixels": 0,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          560,
+          591,
+          890,
+          661
+        ],
+        "leader_length_pixels": 82.79325242575423,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          505,
+          461,
+          916,
+          531
+        ],
+        "leader_length_pixels": 47.54025330142069,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        0.7618148812201039,
+        -0.13009804626406926,
+        -0.6345963954434904
+      ],
+      [
+        -0.6409840686738648,
+        -0.29306833296992535,
+        -0.7094014208588302
+      ],
+      [
+        -0.09368836885065872,
+        0.9471987386860801,
+        -0.3066545922917214
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_23.png"
+  },
+  {
+    "view": 24,
+    "azimuth": 300.0,
+    "elevation": 45.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.0,
+    "human_residue_visible_fraction": 0.4059040590405904,
+    "worm_residue_visible_fraction": 0.401558524173028,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.401558524173028,
+    "projected_CA_separation_px": 7.3949304267336675,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 0,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          627,
+          432,
+          957,
+          502
+        ],
+        "leader_length_pixels": 63.30929560877063,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          1062,
+          440,
+          1473,
+          510
+        ],
+        "leader_length_pixels": 113.53543458566186,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        0.045758639863480416,
+        -0.8245543907153133,
+        -0.563929254100142
+      ],
+      [
+        -0.9706745780801207,
+        0.09666689241406864,
+        -0.220105373355551
+      ],
+      [
+        0.23600214055559732,
+        0.5574635133020861,
+        -0.7959506397950006
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_24.png"
+  },
+  {
+    "view": 25,
+    "azimuth": 0.0,
+    "elevation": 0.0,
+    "human_CA_visible_fraction": 0.0,
+    "worm_CA_visible_fraction": 0.0,
+    "human_residue_visible_fraction": 0.40126755312538837,
+    "worm_residue_visible_fraction": 0.6583118818588267,
+    "minimum_CA_visibility": 0.0,
+    "minimum_residue_visibility": 0.40126755312538837,
+    "projected_CA_separation_px": 14.492076151985659,
+    "human_CA_visible_pixels": 0,
+    "worm_CA_visible_pixels": 0,
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          546,
+          588,
+          876,
+          658
+        ],
+        "leader_length_pixels": 82.82526452037317,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          1070,
+          446,
+          1481,
+          516
+        ],
+        "leader_length_pixels": 114.28334900096861,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "matrix": [
+      [
+        -0.7160562413566234,
+        -0.6944563444512437,
+        0.07066714134334849
+      ],
+      [
+        -0.5194918625244408,
+        0.4625400456622007,
+        -0.718460096964123
+      ],
+      [
+        0.46625278978802137,
+        -0.5511688414725792,
+        -0.6919691063946874
+      ]
+    ],
+    "path": "output\\previews\\final_view_scan_25.png"
+  }
+]

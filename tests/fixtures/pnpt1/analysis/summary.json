@@ -1,0 +1,209 @@
+{
+  "run_id": "PNPT1_V642del_E615del",
+  "human": {
+    "name": "Human PNPT1",
+    "gene": "PNPT1",
+    "accession": "Q8TCS8",
+    "species": "Homo sapiens",
+    "label_prefix": "Human",
+    "local_structure": null
+  },
+  "model": {
+    "name": "C. elegans PNPT-1",
+    "gene": "pnpt-1",
+    "accession": "Q965N3",
+    "species": "Caenorhabditis elegans",
+    "label_prefix": "C. elegans",
+    "local_structure": null
+  },
+  "variant": {
+    "human_residue": 642,
+    "expected_human_aa": "V",
+    "model_candidate_residue": 615,
+    "expected_model_aa": "E",
+    "type": "deletion"
+  },
+  "analysis_date": "2026-12-02",
+  "mapped_model_residue": 615,
+  "mapped_model_aa": "E",
+  "sequence": {
+    "human_length": 783,
+    "worm_length": 738,
+    "aligned_pairs": 722,
+    "identity_percent": 43.07479224376731,
+    "similarity_percent": 60.80332409972299,
+    "human_coverage_percent": 92.20945083014048,
+    "worm_coverage_percent": 97.8319783197832,
+    "alignment_columns": 799,
+    "optimal_alignments_examined": 6,
+    "definitions": "Identity: identical nongap pairs / all nongap pairs. Similarity: BLOSUM62 > 0 / nongap pairs. Per-protein coverage: nongap pairs / full sequence length.",
+    "gap_open": -10.0,
+    "gap_extend": -0.5
+  },
+  "sequence_support_settings": 18,
+  "tested_settings": 18,
+  "independent": {
+    "method": "TM-align; no supplied sequence alignment",
+    "tmtools_version": "0.3.0",
+    "input_order": "worm mobile chain1, human fixed chain2",
+    "tm_score_human": 0.7953394063940193,
+    "tm_score_worm": 0.8412153635193944,
+    "native_reported_rmsd": 3.690943568016744,
+    "recomputed_rmsd_all_returned_pairs": 3.931376641941373,
+    "aligned_pairs": 686,
+    "least_squares_rmsd_same_returned_pairs": 3.6909435680166265,
+    "human_coverage_percent": 87.61174968071519,
+    "worm_coverage_percent": 92.95392953929539,
+    "sequence_identity_percent": 37.90087463556851,
+    "worm_at_human_site": 616,
+    "worm_aa": "D",
+    "human_site_aligned_to_gap": false,
+    "independently_identifies_E615": false,
+    "rmsd_note": "Native RMSD is reproduced by least-squares fitting returned pairs. The returned TM-score transform is not the least-squares transform; its all-pair RMSD is reported separately.",
+    "model_at_human_site": 616,
+    "supports_sequence_site": false
+  },
+  "independent_domain": {
+    "method": "Independent domain TM-align; no supplied correspondence",
+    "human_bounds": [
+      605,
+      664
+    ],
+    "worm_bounds": [
+      574,
+      642
+    ],
+    "human_tm_score": 0.8818324204880759,
+    "worm_tm_score": 0.7817241837769044,
+    "native_rmsd": 1.0412269044419353,
+    "matched_pairs": 60,
+    "worm_at_human_site": 615,
+    "sequence_identity_percent": 33.333333333333336,
+    "caveat": "Domain-only normalized TM-scores are not directly comparable with full-length TM-scores. Target excluded from downstream fitting, not from correspondence derivation.",
+    "model_at_human_site": 615
+  },
+  "structural": {
+    "global": {
+      "method": "global_sequence_refined",
+      "matched_residues_before_exclusion": 327,
+      "fitted_residues": 327,
+      "fitted_atoms": 327,
+      "rmsd_A": 0.7516384441213659,
+      "variant_ca_distance_A": 5.444910326935069,
+      "atoms": "CA",
+      "excluded_guard": -1,
+      "outliers_removed": 323,
+      "correspondence": "sequence_BLOSUM62",
+      "independently_supports_E615": false,
+      "description": "Original pLDDT >=70, iterative 3 A rejection",
+      "rotation_orthogonality_max_error": 2.4424906541753444e-15,
+      "rotation_determinant": 0.9999999999999984,
+      "sampled_distance_error_A": 1.2789769243681803e-13,
+      "initial_pairs": 650,
+      "all_sequence_pairs_rmsd_A": 9.971866497342502,
+      "best_alternative_worm_candidate": 616,
+      "alternative_ca_distance_A": 4.559527471542433,
+      "nearest_spatial_worm_residue": 619
+    },
+    "domain": {
+      "method": "domain_sequence",
+      "matched_residues_before_exclusion": 60,
+      "fitted_residues": 58,
+      "fitted_atoms": 58,
+      "rmsd_A": 1.0548412811945505,
+      "variant_ca_distance_A": 0.6423699411072181,
+      "atoms": "CA",
+      "excluded_guard": 0,
+      "outliers_removed": 0,
+      "correspondence": "sequence_BLOSUM62",
+      "independently_supports_E615": false,
+      "description": "KH: human (605, 664), worm (574, 642); targets excluded",
+      "rotation_orthogonality_max_error": 1.6653345369377348e-15,
+      "rotation_determinant": 0.9999999999999981,
+      "sampled_distance_error_A": 1.1368683772161603e-13,
+      "human_domain_coverage_percent": 96.66666666666667,
+      "worm_domain_coverage_percent": 84.05797101449275,
+      "best_alternative_worm_candidate": 616,
+      "alternative_ca_distance_A": 4.060871764399303,
+      "nearest_spatial_worm_residue": 615
+    },
+    "local": {
+      "method": "local_10_guard2_N_CA_C_sequence",
+      "matched_residues_before_exclusion": 21,
+      "fitted_residues": 15,
+      "fitted_atoms": 45,
+      "rmsd_A": 0.40792806809855386,
+      "variant_ca_distance_A": 0.2721788098824567,
+      "atoms": "N,CA,C",
+      "excluded_guard": 2,
+      "outliers_removed": 0,
+      "correspondence": "sequence_BLOSUM62",
+      "independently_supports_E615": false,
+      "description": "Human V642 +/-10, guard +/-2; no rejection",
+      "rotation_orthogonality_max_error": 6.661338147750939e-16,
+      "rotation_determinant": 1.0000000000000007,
+      "sampled_distance_error_A": 4.263256414560601e-14,
+      "best_alternative_worm_candidate": 616,
+      "alternative_ca_distance_A": 3.590774313876819,
+      "nearest_spatial_worm_residue": 615
+    }
+  },
+  "plddt": {
+    "human": 89.0,
+    "model": 81.56,
+    "alternative_D616": 82.62
+  },
+  "local_confidence": [
+    {
+      "accession": "Q8TCS8",
+      "site": 642,
+      "aa": "V",
+      "site_plddt": 89.0,
+      "window_start": 632,
+      "window_end": 652,
+      "residues": 21,
+      "mean_plddt": 90.86904761904762,
+      "min_plddt": 84.69,
+      "below_70_count": 0
+    },
+    {
+      "accession": "Q965N3",
+      "site": 615,
+      "aa": "E",
+      "site_plddt": 81.56,
+      "window_start": 605,
+      "window_end": 625,
+      "residues": 21,
+      "mean_plddt": 89.63999999999999,
+      "min_plddt": 78.56,
+      "below_70_count": 0
+    }
+  ],
+  "local_window_separation_range_A": [
+    0.2721788098824567,
+    0.6150325428824301
+  ],
+  "D616_local_separation_A": 3.590774313876819,
+  "overview_reference_scale": 71.19880575337805,
+  "model_identifiers": [
+    {
+      "accession": "Q8TCS8",
+      "entry_id": "AF-Q8TCS8-F1",
+      "version": 6
+    },
+    {
+      "accession": "Q965N3",
+      "entry_id": "AF-Q965N3-F1",
+      "version": 6
+    }
+  ],
+  "interpretation": "E615 remains the best-supported evolutionary/local-backbone counterpart of human V642. All 18 sequence settings and independent isolated-KH-domain TM-align identify E615. Full-monomer TM-align instead maps D616. Target-excluded local backbone geometry favors E615; equivalent deletion consequences are not established.",
+  "limitations": [
+    "Sub-Angstrom fit separation is not experimental or AlphaFold coordinate accuracy.",
+    "pLDDT is local confidence, not relative domain orientation confidence; no PAE/ensemble evaluated.",
+    "Wild-type monomers only; deletion structures and functional equivalence not modeled.",
+    "Pairwise sequence robustness is not a multi-species phylogenetic analysis."
+  ],
+  "approved_simplified_style": "C: thin backbone tubes; fixed local alignment; 22 seconds",
+  "archived_values_verified_against_existing_outputs": true
+}

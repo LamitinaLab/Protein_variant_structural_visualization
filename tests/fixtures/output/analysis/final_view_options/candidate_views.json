@@ -1,0 +1,194 @@
+[
+  {
+    "candidate": "A",
+    "path": "output\\previews\\final_view_A_ribbons.png",
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          551,
+          522,
+          881,
+          592
+        ],
+        "leader_length_pixels": 85.58080126361347,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          964,
+          405,
+          1375,
+          475
+        ],
+        "leader_length_pixels": 91.39192350868971,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "camera_view_matrix": [
+      [
+        0.7160562413566233,
+        0.6944563444512437,
+        -0.0706671413433484
+      ],
+      [
+        -0.3811155047300454,
+        0.30412638255784896,
+        -0.8730739461733124
+      ],
+      [
+        -0.5848199990326837,
+        0.6521023915641565,
+        0.48243967462027787
+      ]
+    ],
+    "parallel_scale": 5.9104737070838755,
+    "residue_opacity": 1.0,
+    "context_opacity": 1.0
+  },
+  {
+    "candidate": "B",
+    "path": "output\\previews\\final_view_B_faded_ribbons.png",
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          551,
+          522,
+          881,
+          592
+        ],
+        "leader_length_pixels": 85.58080126361347,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          964,
+          405,
+          1375,
+          475
+        ],
+        "leader_length_pixels": 91.39192350868971,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "camera_view_matrix": [
+      [
+        0.7160562413566233,
+        0.6944563444512437,
+        -0.0706671413433484
+      ],
+      [
+        -0.3811155047300454,
+        0.30412638255784896,
+        -0.8730739461733124
+      ],
+      [
+        -0.5848199990326837,
+        0.6521023915641565,
+        0.48243967462027787
+      ]
+    ],
+    "parallel_scale": 5.9104737070838755,
+    "residue_opacity": 1.0,
+    "context_opacity": 0.3
+  },
+  {
+    "candidate": "C",
+    "path": "output\\previews\\final_view_C_backbone_tubes.png",
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          551,
+          522,
+          881,
+          592
+        ],
+        "leader_length_pixels": 85.58080126361347,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          964,
+          405,
+          1375,
+          475
+        ],
+        "leader_length_pixels": 91.39192350868971,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "camera_view_matrix": [
+      [
+        0.7160562413566233,
+        0.6944563444512437,
+        -0.0706671413433484
+      ],
+      [
+        -0.3811155047300454,
+        0.30412638255784896,
+        -0.8730739461733124
+      ],
+      [
+        -0.5848199990326837,
+        0.6521023915641565,
+        0.48243967462027787
+      ]
+    ],
+    "parallel_scale": 5.9104737070838755,
+    "residue_opacity": 1.0,
+    "context_opacity": 0.35
+  },
+  {
+    "candidate": "D",
+    "path": "output\\previews\\final_view_D_minimal_context.png",
+    "labels": [
+      {
+        "label": "Human V642",
+        "box": [
+          551,
+          522,
+          881,
+          592
+        ],
+        "leader_length_pixels": 85.58080126361347,
+        "highlight_overlap_pixels": 0
+      },
+      {
+        "label": "C. elegans E615",
+        "box": [
+          964,
+          405,
+          1375,
+          475
+        ],
+        "leader_length_pixels": 91.39192350868971,
+        "highlight_overlap_pixels": 0
+      }
+    ],
+    "camera_view_matrix": [
+      [
+        0.7160562413566233,
+        0.6944563444512437,
+        -0.0706671413433484
+      ],
+      [
+        -0.3811155047300454,
+        0.30412638255784896,
+        -0.8730739461733124
+      ],
+      [
+        -0.5848199990326837,
+        0.6521023915641565,
+        0.48243967462027787
+      ]
+    ],
+    "parallel_scale": 5.9104737070838755,
+    "residue_opacity": 1.0,
+    "context_opacity": 0.35
+  }
+]

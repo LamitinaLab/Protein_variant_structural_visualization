@@ -1,0 +1,49 @@
+{
+  "phases": [
+    5.0,
+    4.0,
+    4.0,
+    4.0,
+    5.0
+  ],
+  "rotation_speed": 12.0,
+  "close_rotation_fraction": 0.5,
+  "stop_ramp": 1.0,
+  "neighborhood_radius": 12.0,
+  "opaque_radius": 8.0,
+  "hidden_radius": 15.0,
+  "distant_opacity": 0.0,
+  "global_close_scale": 7.683615819209038,
+  "close_magnification": 1.18,
+  "ca_radius": 0.34,
+  "atom_radius": 0.23,
+  "stick_radius": 0.095,
+  "title_size": 48,
+  "measurement_size": 48,
+  "residue_label_size": 42,
+  "metric_size": 32,
+  "protein_colors": [
+    "#387FD9",
+    "#E58B35"
+  ],
+  "highlight_colors": [
+    "#26E6FF",
+    "#F3E329"
+  ],
+  "background": "#101820",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "preview_resolution": [
+    960,
+    540
+  ],
+  "preview_fps": 15,
+  "preview_filename": "PNPT1_V642_E615_presentation_preview.mp4",
+  "final_filename": "PNPT1_V642_E615_presentation.mp4",
+  "final_approved": false,
+  "initial_size_gain": 1.2,
+  "protein_label_size": 44
+}

@@ -1,0 +1,35 @@
+{
+  "domain": "KH RNA-binding domain / type-1 KH superfamily",
+  "human_uniprot": {
+    "boundaries": [
+      605,
+      664
+    ],
+    "source": "cached UniProt Domain feature; annotation, not directly measured boundary"
+  },
+  "human_pfam": {
+    "boundaries": [
+      608,
+      665
+    ],
+    "source": "InterPro PF00013 sequence profile match"
+  },
+  "human_interpro_superfamily": {
+    "boundaries": [
+      593,
+      683
+    ],
+    "source": "IPR036612 predicted superfamily"
+  },
+  "worm_interpro_superfamily": {
+    "boundaries": [
+      574,
+      642
+    ],
+    "source": "IPR036612 computational KH type-1 superfamily match; no PF00013 hit returned"
+  },
+  "human_site_sse": "c",
+  "worm_site_sse": "c",
+  "sse_method": "Biotite P-SEA: a=helix,b=strand,c=coil; geometry based, not experimental DSSP",
+  "domain_fit_note": "Primary fit intersects human UniProt KH and worm independently annotated KH superfamily; alternative annotated boundaries tested."
+}

@@ -1,0 +1,46 @@
+schema_version: 2
+sequence:
+  matrix: BLOSUM62
+  gap_open: -10.0
+  gap_extend: -0.5
+  matrices: [BLOSUM45, BLOSUM62, BLOSUM80]
+  gap_settings:
+    - [-8, -0.5]
+    - [-10, -0.5]
+    - [-11, -1]
+    - [-12, -1]
+    - [-14, -1]
+    - [-16, -2]
+structural:
+  min_plddt: 70.0
+  outlier_distance: 3.0
+  max_iterations: 20
+  local_windows: [5, 10, 15, 20]
+  local_guard: 2
+  local_atoms: [N, CA, C]
+  exclude_independent_candidate: true
+  independent_alignment: true
+rendering:
+  protein_colors: ['#387FD9', '#E58B35']
+  highlight_colors: ['#26E6FF', '#F3E329']
+  background: '#101820'
+  atom_radius: 0.23
+  ca_radius: 0.34
+  stick_radius: 0.095
+  helix_width: 1.8
+  strand_width: 1.5
+animation:
+  movie_type: simplified
+  simplified_phases: [5, 4, 4, 4, 5]
+  detailed_phases: [7, 5, 5, 5, 5, 3]
+  resolution: [1920, 1080]
+  fps: 30
+  preview_resolution: [960, 540]
+  preview_fps: 15
+  crf: 17
+  rotation_speed: 12.0
+  initial_size_gain: 1.2
+visualization:
+  mode: auto
+  sites: all
+  alignment: auto

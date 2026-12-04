@@ -1,0 +1,14 @@
+{
+  "pnpt1/analysis/transforms/domain.json": "1e7b874602086ed60d5b99f5f8117ece84c58254f2a77b715b942372b2864250",
+  "pnpt1/analysis/transforms/global.json": "6a7b691340baa9ed2266f1e1b0c6a71f2a028628f3f2e417cb6ce1e7b696a0b6",
+  "pnpt1/analysis/transforms/local.json": "a8e856e0408a3857c9a99456132fdadeb26df3e6e97c6324074ca0cefd3f242d",
+  "output/analysis/equivalence_v2/transforms/domain_sequence.json": "1e7b874602086ed60d5b99f5f8117ece84c58254f2a77b715b942372b2864250",
+  "output/analysis/equivalence_v2/transforms/global_sequence_refined.json": "6a7b691340baa9ed2266f1e1b0c6a71f2a028628f3f2e417cb6ce1e7b696a0b6",
+  "output/analysis/equivalence_v2/transforms/local_10_guard2_N_CA_C_sequence.json": "a8e856e0408a3857c9a99456132fdadeb26df3e6e97c6324074ca0cefd3f242d",
+  "structures/Q8TCS8.pdb": "211fa971a32509e585beb1008cfd41f1bf4f031e2238e49ef99197c84210e119",
+  "structures/Q8TCS8_alphafold.json": "6b43e89f8f29f179658364d0f3ee723740f49b7bf5c423e0bbb994706dbcfe48",
+  "structures/Q8TCS8_uniprot.json": "9215dfe5b66df64107ab0a6251cf66badff9cf6ccd0b0bc6d9e3b2cbfd061167",
+  "structures/Q965N3.pdb": "6cb4e25fc82837c75e3fa2232952a53a083b14259351e898945516ea8ed704f9",
+  "structures/Q965N3_alphafold.json": "1b9a70eada916f0527f71139b422ca6424810069a1716ea653022a5ad6c3951b",
+  "structures/Q965N3_uniprot.json": "fddffbc3dd71151498187fdcee6d4b04be8e75c57bffa5f5407b9954930521dc"
+}

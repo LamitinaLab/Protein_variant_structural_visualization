@@ -1,0 +1,11 @@
+{
+  "report_dir": "maintenance\\refactor_20261202_145431",
+  "backup": "backups\\pre_refactor_20261202_145431.zip",
+  "backup_files": 362,
+  "backup_bytes": 185270062,
+  "production_source": "maintenance\\refactor_20261202_145431\\production_source",
+  "original_files": 43487,
+  "original_bytes": 2115368901,
+  "verified": true,
+  "elapsed_seconds": 14.149618699913844
+}

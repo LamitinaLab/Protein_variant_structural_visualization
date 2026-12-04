@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "run_id": "WDR36_N299S",
+  "run_name": "WDR36 N299S / historical N355S",
+  "analysis_date": "2026-12-02",
+  "human": {
+    "name": "WD repeat-containing protein 36",
+    "gene": "WDR36",
+    "accession": "Q8NI36",
+    "species": "Homo sapiens",
+    "label_prefix": "Human",
+    "local_structure": null
+  },
+  "model": {
+    "name": "Y45F10D.7 WDR36 ortholog",
+    "gene": "Y45F10D.7",
+    "accession": "O62477",
+    "species": "Caenorhabditis elegans",
+    "label_prefix": "C. elegans",
+    "local_structure": null
+  },
+  "variant": {
+    "human_residue": 299,
+    "expected_human_aa": "N",
+    "model_candidate_residue": null,
+    "expected_model_aa": null,
+    "type": "missense",
+    "alternate_human_aa": "S",
+    "nomenclature": {
+      "current": "NP_644810.2:p.Asn299Ser",
+      "historical": "NP_644810.1:p.Asn355Ser",
+      "coding": "NM_139281.3:c.896A>G",
+      "dbSNP": "rs118204022",
+      "ClinVar_variation_id": 1581,
+      "NCBI_gene_id": 134430,
+      "wormbase_id": "WBGene00012887"
+    }
+  },
+  "sequence": {
+    "matrix": "BLOSUM62",
+    "gap_open": -10.0,
+    "gap_extend": -0.5,
+    "matrices": [
+      "BLOSUM45",
+      "BLOSUM62",
+      "BLOSUM80"
+    ],
+    "gap_settings": [
+      [
+        -8,
+        -0.5
+      ],
+      [
+        -10,
+        -0.5
+      ],
+      [
+        -11,
+        -1
+      ],
+      [
+        -12,
+        -1
+      ],
+      [
+        -14,
+        -1
+      ],
+      [
+        -16,
+        -2
+      ]
+    ]
+  },
+  "structural": {
+    "min_plddt": 70.0,
+    "outlier_distance": 3.0,
+    "max_iterations": 20,
+    "domains": {
+      "human": [
+        30,
+        320
+      ],
+      "model": [
+        39,
+        304
+      ],
+      "source": "Human UniProt WD repeats 1-7 (30-320); worm UniProt WDR36/Utp21 N-terminal domain (39-304); independent protein annotations, candidate not used to choose boundaries"
+    },
+    "local_windows": [
+      5,
+      10,
+      15,
+      20
+    ],
+    "local_guard": 2,
+    "local_atoms": [
+      "N",
+      "CA",
+      "C"
+    ],
+    "exclude_independent_candidate": true,
+    "independent_alignment": true
+  },
+  "rendering": {
+    "protein_colors": [
+      "#387FD9",
+      "#E58B35"
+    ],
+    "highlight_colors": [
+      "#26E6FF",
+      "#F3E329"
+    ],
+    "background": "#101820",
+    "atom_radius": 0.23,
+    "ca_radius": 0.34,
+    "stick_radius": 0.095,
+    "helix_width": 1.8,
+    "strand_width": 1.5
+  },
+  "animation": {
+    "movie_type": "simplified",
+    "simplified_phases": [
+      5,
+      4,
+      4,
+      4,
+      5
+    ],
+    "detailed_phases": [
+      7,
+      5,
+      5,
+      5,
+      5,
+      3
+    ],
+    "resolution": [
+      1920,
+      1080
+    ],
+    "fps": 30,
+    "rotation_speed": 12.0,
+    "initial_size_gain": 1.2,
+    "alignment_for_simplified": "local",
+    "render_preview": false,
+    "render_final": false,
+    "generate_figures": false
+  },
+  "output_directory": ".",
+  "required_files": [],
+  "approved_movies": [],
+  "final_figures": [
+    "figures/side_by_side.png",
+    "figures/global_superposition.png",
+    "figures/global_variant_closeup.png",
+    "figures/local_backbone_closeup_quantitative.png",
+    "figures/local_sequence_alignment.png",
+    "figures/global_vs_local.png"
+  ]
+}

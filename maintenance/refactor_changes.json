@@ -1,0 +1,20 @@
+﻿{
+    "protein_variant_visualization.ipynb":  {
+                                                "before_sha256":  "3a852a583e26b033965031f1f064d7f5c983fb0a1c94fa1c29e78c0b3249eaf2",
+                                                "after_sha256":  "25fb1f00201e1fa0575a6c439d0f7ef7f5961ed4adff83af53f70dfd068ce0de",
+                                                "verified_backup":  "backups\\pre_refactor_20261202_145431.zip",
+                                                "authorization":  "User-requested notebook/project refactoring; original contents remain in the verified safety ZIP."
+                                            },
+    "README.md":  {
+                      "before_sha256":  "8cceac2724c85d97f750066e23552279a0785ff9ea1284501fdab2d1ebfd6b8b",
+                      "after_sha256":  "1bd6b46d28136f8a7a0f4e8f9d29fcfcb7a5df695b734a167c7e624d420539a7",
+                      "verified_backup":  "backups\\pre_refactor_20261202_145431.zip",
+                      "authorization":  "User-requested notebook/project refactoring; original contents remain in the verified safety ZIP."
+                  },
+    ".gitignore":  {
+                       "before_sha256":  "f712aa9ab625f29638e6d7970f0455011e8f7806b4555a867732951bed863b00",
+                       "after_sha256":  "5ec0117617fcba08941c2e53105c55e37055438b8f409cc71348c8f773216b5d",
+                       "verified_backup":  "backups\\pre_refactor_20261202_145431.zip",
+                       "authorization":  "User-requested notebook/project refactoring; original contents remain in the verified safety ZIP."
+                   }
+}

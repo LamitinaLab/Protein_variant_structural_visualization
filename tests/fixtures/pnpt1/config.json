@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "run_id": "PNPT1_V642del_E615del",
+  "run_name": "Human PNPT1 V642del modelled at C. elegans E615del",
+  "analysis_date": "2026-12-02",
+  "human": {
+    "name": "Human PNPT1",
+    "gene": "PNPT1",
+    "accession": "Q8TCS8",
+    "species": "Homo sapiens",
+    "label_prefix": "Human",
+    "local_structure": null
+  },
+  "model": {
+    "name": "C. elegans PNPT-1",
+    "gene": "pnpt-1",
+    "accession": "Q965N3",
+    "species": "Caenorhabditis elegans",
+    "label_prefix": "C. elegans",
+    "local_structure": null
+  },
+  "variant": {
+    "human_residue": 642,
+    "expected_human_aa": "V",
+    "model_candidate_residue": 615,
+    "expected_model_aa": "E",
+    "type": "deletion"
+  },
+  "sequence": {
+    "matrix": "BLOSUM62",
+    "gap_open": -10.0,
+    "gap_extend": -0.5,
+    "matrices": [
+      "BLOSUM45",
+      "BLOSUM62",
+      "BLOSUM80"
+    ],
+    "gap_settings": [
+      [
+        -8,
+        -0.5
+      ],
+      [
+        -10,
+        -0.5
+      ],
+      [
+        -11,
+        -1
+      ],
+      [
+        -12,
+        -1
+      ],
+      [
+        -14,
+        -1
+      ],
+      [
+        -16,
+        -2
+      ]
+    ]
+  },
+  "structural": {
+    "min_plddt": 70.0,
+    "outlier_distance": 3.0,
+    "max_iterations": 20,
+    "domains": {
+      "human": [
+        605,
+        664
+      ],
+      "model": [
+        574,
+        642
+      ],
+      "sources": "Human UniProt KH annotation and worm InterPro IPR036612 superfamily; independently retrieved computational boundaries"
+    },
+    "local_windows": [
+      5,
+      10,
+      15,
+      20
+    ],
+    "local_guard": 2,
+    "local_atoms": [
+      "N",
+      "CA",
+      "C"
+    ],
+    "exclude_independent_candidate": true,
+    "independent_alignment": true
+  },
+  "rendering": {
+    "protein_colors": [
+      "#387FD9",
+      "#E58B35"
+    ],
+    "highlight_colors": [
+      "#26E6FF",
+      "#F3E329"
+    ],
+    "background": "#101820",
+    "atom_radius": 0.23,
+    "ca_radius": 0.34,
+    "stick_radius": 0.095,
+    "helix_width": 1.8,
+    "strand_width": 1.5
+  },
+  "animation": {
+    "movie_type": "simplified",
+    "simplified_phases": [
+      5,
+      4,
+      4,
+      4,
+      5
+    ],
+    "detailed_phases": [
+      7,
+      5,
+      5,
+      5,
+      5,
+      3
+    ],
+    "resolution": [
+      1920,
+      1080
+    ],
+    "fps": 30,
+    "rotation_speed": 12.0,
+    "initial_size_gain": 1.2,
+    "alignment_for_simplified": "local",
+    "render_preview": false,
+    "render_final": false,
+    "generate_figures": false
+  },
+  "output_directory": ".",
+  "required_files": [
+    "analysis/summary.json",
+    "analysis/summary.md",
+    "analysis/sequence_sensitivity.csv",
+    "analysis/candidate_comparison.csv",
+    "analysis/transforms/global.json",
+    "analysis/transforms/domain.json",
+    "analysis/transforms/local.json",
+    "structures/Q8TCS8.pdb",
+    "structures/Q965N3.pdb"
+  ],
+  "approved_movies": [
+    "movies/PNPT1_V642_E615_presentation.mp4",
+    "movies/PNPT1_V642_E615_structural_comparison_v2.mp4"
+  ],
+  "final_figures": [
+    "figures/side_by_side.png",
+    "figures/global_superposition.png",
+    "figures/global_variant_closeup.png",
+    "figures/local_backbone_closeup_quantitative.png",
+    "figures/global_vs_local.png",
+    "figures/local_sequence_alignment.png",
+    "figures/final_presentation_closeup.png",
+    "figures/local_plddt.png",
+    "figures/sequence_structural_register_comparison.png",
+    "figures/local_window_robustness.png"
+  ]
+}

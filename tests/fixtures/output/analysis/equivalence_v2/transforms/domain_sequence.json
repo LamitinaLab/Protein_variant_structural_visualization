@@ -1,0 +1,343 @@
+{
+  "matrix": [
+    [
+      0.38841372967067145,
+      -0.7132616563400137,
+      0.5834317305378738,
+      11.306402525305
+    ],
+    [
+      -0.08791278802008225,
+      -0.6589375522111858,
+      -0.7470425985099278,
+      16.39695441377915
+    ],
+    [
+      0.9172819175727022,
+      0.23887049185914525,
+      -0.3186452130710818,
+      -1.3136481352887373
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "convention": "column vectors; mobile worm onto fixed human",
+  "fit": {
+    "method": "domain_sequence",
+    "matched_residues_before_exclusion": 60,
+    "fitted_residues": 58,
+    "fitted_atoms": 58,
+    "rmsd_A": 1.0548412811945505,
+    "variant_ca_distance_A": 0.6423699411072181,
+    "atoms": "CA",
+    "excluded_guard": 0,
+    "outliers_removed": 0,
+    "correspondence": "sequence_BLOSUM62",
+    "independently_supports_E615": false,
+    "description": "KH: human (605, 664), worm (574, 642); targets excluded",
+    "rotation_orthogonality_max_error": 1.6653345369377348e-15,
+    "rotation_determinant": 0.9999999999999981,
+    "sampled_distance_error_A": 1.1368683772161603e-13,
+    "human_domain_coverage_percent": 96.66666666666667,
+    "worm_domain_coverage_percent": 84.05797101449275,
+    "best_alternative_worm_candidate": 616,
+    "alternative_ca_distance_A": 4.060871764399303,
+    "nearest_spatial_worm_residue": 615
+  },
+  "fit_atoms": [
+    {
+      "human_residue": 605,
+      "worm_residue": 578,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 606,
+      "worm_residue": 579,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 607,
+      "worm_residue": 580,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 608,
+      "worm_residue": 581,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 609,
+      "worm_residue": 582,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 610,
+      "worm_residue": 583,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 611,
+      "worm_residue": 584,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 612,
+      "worm_residue": 585,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 613,
+      "worm_residue": 586,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 614,
+      "worm_residue": 587,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 615,
+      "worm_residue": 588,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 616,
+      "worm_residue": 589,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 617,
+      "worm_residue": 590,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 618,
+      "worm_residue": 591,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 619,
+      "worm_residue": 592,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 620,
+      "worm_residue": 593,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 621,
+      "worm_residue": 594,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 622,
+      "worm_residue": 595,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 623,
+      "worm_residue": 596,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 624,
+      "worm_residue": 597,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 625,
+      "worm_residue": 598,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 626,
+      "worm_residue": 599,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 627,
+      "worm_residue": 600,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 628,
+      "worm_residue": 601,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 629,
+      "worm_residue": 602,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 630,
+      "worm_residue": 603,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 631,
+      "worm_residue": 604,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 632,
+      "worm_residue": 605,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 633,
+      "worm_residue": 606,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 634,
+      "worm_residue": 607,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 635,
+      "worm_residue": 608,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 636,
+      "worm_residue": 609,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 637,
+      "worm_residue": 610,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 638,
+      "worm_residue": 611,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 639,
+      "worm_residue": 612,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 640,
+      "worm_residue": 613,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 641,
+      "worm_residue": 614,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 644,
+      "worm_residue": 617,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 645,
+      "worm_residue": 618,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 646,
+      "worm_residue": 619,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 647,
+      "worm_residue": 620,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 648,
+      "worm_residue": 621,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 649,
+      "worm_residue": 622,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 650,
+      "worm_residue": 623,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 651,
+      "worm_residue": 624,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 652,
+      "worm_residue": 625,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 653,
+      "worm_residue": 626,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 654,
+      "worm_residue": 627,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 655,
+      "worm_residue": 628,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 656,
+      "worm_residue": 629,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 657,
+      "worm_residue": 630,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 658,
+      "worm_residue": 631,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 659,
+      "worm_residue": 632,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 660,
+      "worm_residue": 633,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 661,
+      "worm_residue": 634,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 662,
+      "worm_residue": 635,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 663,
+      "worm_residue": 636,
+      "atom": "CA"
+    },
+    {
+      "human_residue": 664,
+      "worm_residue": 637,
+      "atom": "CA"
+    }
+  ]
+}

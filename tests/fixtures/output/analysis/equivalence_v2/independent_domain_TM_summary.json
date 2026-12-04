@@ -1,0 +1,18 @@
+{
+  "method": "Independent domain TM-align; no supplied correspondence",
+  "human_bounds": [
+    605,
+    664
+  ],
+  "worm_bounds": [
+    574,
+    642
+  ],
+  "human_tm_score": 0.8818324204880759,
+  "worm_tm_score": 0.7817241837769044,
+  "native_rmsd": 1.0412269044419353,
+  "matched_pairs": 60,
+  "worm_at_human_site": 615,
+  "sequence_identity_percent": 33.333333333333336,
+  "caveat": "Domain-only normalized TM-scores are not directly comparable with full-length TM-scores. Target excluded from downstream fitting, not from correspondence derivation."
+}

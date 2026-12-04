@@ -1,0 +1,57 @@
+{
+  "view": 16,
+  "azimuth": 180.0,
+  "elevation": 15.0,
+  "matrix": [
+    [
+      0.7160562413566233,
+      0.6944563444512437,
+      -0.0706671413433484
+    ],
+    [
+      -0.3811155047300454,
+      0.30412638255784896,
+      -0.8730739461733124
+    ],
+    [
+      -0.5848199990326837,
+      0.6521023915641565,
+      0.48243967462027787
+    ]
+  ],
+  "selection": "Highest minimum projected CA visibility with opaque ribbons; residue visibility and projected CA separation as tie breakers",
+  "parallel_scale": 5.9104737070838755,
+  "magnification_relative_to_simplified": 1.3,
+  "midpoint_reference_coordinates": [
+    16.693804170588454,
+    11.8331586631293,
+    -32.12649260579042
+  ],
+  "local_alignment_matrix": [
+    [
+      0.39423314381728664,
+      -0.7010549211924804,
+      0.5942240535250525,
+      11.244474129109985
+    ],
+    [
+      -0.13159490814067748,
+      -0.682990917449839,
+      -0.7184749034117155,
+      14.66310236715243
+    ],
+    [
+      0.9095399982779128,
+      0.20504976018721124,
+      -0.3615129145407975,
+      -0.2846913731126577
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "next_movie_transition": "Only 13-17 s: ease shared camera orientation to selected view; unchanged 0-13 s, fixed 17-22 s hold"
+}

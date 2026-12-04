@@ -1,0 +1,19 @@
+{
+  "method": "TM-align; no supplied sequence alignment",
+  "tmtools_version": "0.3.0",
+  "input_order": "worm mobile chain1, human fixed chain2",
+  "tm_score_human": 0.7953394063940193,
+  "tm_score_worm": 0.8412153635193944,
+  "native_reported_rmsd": 3.690943568016744,
+  "recomputed_rmsd_all_returned_pairs": 3.931376641941373,
+  "aligned_pairs": 686,
+  "least_squares_rmsd_same_returned_pairs": 3.6909435680166265,
+  "human_coverage_percent": 87.61174968071519,
+  "worm_coverage_percent": 92.95392953929539,
+  "sequence_identity_percent": 37.90087463556851,
+  "worm_at_human_site": 616,
+  "worm_aa": "D",
+  "human_site_aligned_to_gap": false,
+  "independently_identifies_E615": false,
+  "rmsd_note": "Native RMSD is reproduced by least-squares fitting returned pairs. The returned TM-score transform is not the least-squares transform; its all-pair RMSD is reported separately."
+}

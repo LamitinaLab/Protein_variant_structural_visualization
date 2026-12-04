@@ -1,0 +1,49 @@
+.venv/
+.python/
+.cache/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Generated project data and rendering products
+runs/
+active_run/
+output/
+structures/
+*.mp4
+*.mov
+*.avi
+*.webm
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.pdf
+*.gif
+
+# Frozen regression fixtures are intentional, including binary reference assets.
+!tests/
+!tests/fixtures/
+!tests/fixtures/**
+
+# Scientific archives are preserved outside version control; retain their indexes.
+archive/*/
+!archive/archive_index.csv
+!archive/archive_index.json
+
+# Historical and temporary material
+backups/
+historical_backups/
+temp/
+tmp/
+
+# Credentials and machine-local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+.vscode/settings.json
