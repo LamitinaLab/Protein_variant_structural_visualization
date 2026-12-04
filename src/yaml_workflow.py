@@ -48,6 +48,10 @@ def approve_correspondences(root,approved_sites):
     approved=list(approved_sites)
     if len(approved)!=len(set(approved)) or any(x not in reports for x in approved):
         raise ValueError(f'APPROVED_SITES must contain unique analyzed human positions from {list(reports)}.')
+    unresolved=[n for n,r in reports.items() if r.get('status')=='unresolved']
+    blocked=[n for n in approved if n in unresolved]
+    if blocked:
+        raise ValueError(f'Cannot approve unresolved correspondences: {blocked}. Review sequence and structural evidence first.')
     decisions['site_correspondence_approvals']={str(n):n in approved for n in reports}
     decisions['scientific_review_approved']=len(approved)==len(reports)
     path.write_text(json.dumps(decisions,indent=2),encoding='utf-8')

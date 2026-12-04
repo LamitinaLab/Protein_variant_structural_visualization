@@ -21,6 +21,14 @@ def _mapping(alignment, human_index):
     return int(matches[0])+1 if len(matches)==1 and matches[0]>=0 else None
 
 
+def _shared_anchor(alignment, site_positions):
+    """Choose the first mappable requested site, or None when all are gaps."""
+    for position in site_positions:
+        model=_mapping(alignment,int(position)-1)
+        if model is not None:return int(position)-1,model-1
+    return None
+
+
 def _independent_site(columns, site):
     matches=[row['model_residue'] for row in columns if row['human_residue']==site]
     return matches[0] if len(matches)==1 else None
@@ -28,6 +36,21 @@ def _independent_site(columns, site):
 
 def _distance(matrix, fixed, mobile):
     return float(np.linalg.norm(fixed-(np.asarray(matrix)@np.r_[mobile,1])[:3]))
+
+
+def _unresolved_report(descriptor,human_site,h,model_site=None,model_aa=None,independent_model_site=None,
+                       sensitivity_support=0,sensitivity_settings=0,optimal_mapping_set=None,reason=''):
+    return dict(status='unresolved',human_site=human_site,human_aa=h['sequence'][human_site-1],
+        model_site=model_site,model_aa=model_aa,identity_conserved=False,
+        substitutions=site_substitutions(descriptor),variant_type=descriptor.get('type','missense'),
+        variant_notations=descriptor.get('variant_notations',[]),model_variant_notations=descriptor.get('model_variant_notations',[]),
+        deletion_notations=descriptor.get('deletion_notations',[]),model_deletion_notations=descriptor.get('model_deletion_notations',[]),
+        reported_residue=descriptor.get('reported_residue',human_site),numbering_convention=descriptor.get('numbering_convention','precursor'),
+        historical_aliases=descriptor.get('historical_aliases',[]),mature_aliases=descriptor.get('mature_aliases',[]),
+        optimal_mapping_set=optimal_mapping_set or [],sensitivity_support=sensitivity_support,
+        sensitivity_settings=sensitivity_settings,alternative_mappings=[],independent_model_site=independent_model_site,
+        sequence_and_structure_agree=False,plddt=dict(human=float(h['plddt'][human_site-1]),model=None),
+        resolution_reason=reason)
 
 
 def _domain_alignment(proteins, pairs, bounds, site):
@@ -100,9 +123,9 @@ def run_multisite_analysis(config, root, fetch=True):
             sensitivity.append(row)
     write_json(out/'sequence_sensitivity.json',sensitivity)
     base=Config(min_plddt=sc['min_plddt'],max_distance=sc['outlier_distance'],iterations=sc['max_iterations'])
-    first_model=_mapping(alignment,site_positions[0]-1)
-    if first_model is None:raise ValueError('First human target maps to a gap.')
-    first=(site_positions[0]-1,first_model-1)
+    first=_shared_anchor(alignment,site_positions)
+    # Shared fitting uses all eligible sequence-corresponded pairs and does not
+    # require any particular requested site to be mappable.
     _,_,global_matrix,global_stats=superpose(h,w,table.rename(columns={'model_residue':'worm_residue'}).copy(),first,base)
     write_json(out/'global_transform.json',dict(matrix=global_matrix.tolist(),fit=global_stats))
     independent=independent_alignment(proteins,first) if sc.get('independent_alignment',True) else None
@@ -121,7 +144,16 @@ def run_multisite_analysis(config, root, fetch=True):
     reports=[]
     for descriptor in sites:
         human_site=int(descriptor['human_residue']);model_site=_mapping(alignment,human_site-1)
-        if model_site is None:raise ValueError(f'Human site {human_site} maps to a gap.')
+        tm_hit=_independent_site(independent['columns'],human_site) if independent else None
+        sensitivity_hits={row['mappings'][str(human_site)] for row in sensitivity}
+        if model_site is None:
+            report=_unresolved_report(descriptor,human_site,h,independent_model_site=tm_hit,
+                sensitivity_support=sum(row['mappings'][str(human_site)] is not None for row in sensitivity),
+                sensitivity_settings=len(sensitivity),optimal_mapping_set=shared['optimal_mapping_sets'][str(human_site)],
+                reason='Global sequence alignment maps this human target to a gap; no site-specific backbone or environment analysis was performed.')
+            report['alternative_mappings']=sorted(x for x in sensitivity_hits if x is not None)
+            reports.append(report)
+            continue
         if descriptor.get('model_candidate_residue') and descriptor['model_candidate_residue']!=model_site:
             raise ValueError(f'Configured candidate disagrees with sequence mapping at {human_site}.')
         if descriptor.get('expected_model_aa') and descriptor['expected_model_aa']!=w['sequence'][model_site-1]:
@@ -132,9 +164,8 @@ def run_multisite_analysis(config, root, fetch=True):
         (site_out/'local_sequence_alignment.txt').write_text(str(alignment[:,cols[0]:cols[-1]+1]),encoding='utf-8')
         window_pairs=pairs[(pairs[:,0]>=site[0]-13)&(pairs[:,0]<=site[0]+13)]
         local_identity=sum(h['sequence'][i]==w['sequence'][j] for i,j in window_pairs)
-        alternatives=[];tm_hit=_independent_site(independent['columns'],human_site) if independent else None
+        alternatives=[]
         if tm_hit and tm_hit!=model_site:alternatives.append(tm_hit)
-        sensitivity_hits={row['mappings'][str(human_site)] for row in sensitivity}
         alternatives.extend(x for x in sensitivity_hits if x is not None and x!=model_site)
         fits=[];local_transforms={}
         for window in sc['local_windows']:
@@ -166,7 +197,12 @@ def run_multisite_analysis(config, root, fetch=True):
                 excluded_pairs=excluded)
             write_json(site_out/'transforms'/f'local_{window}.json',fit)
             local_transforms[window]=fit;fits.append(fit['fit'])
-        if not local_transforms:raise ValueError(f'No viable local fits at {human_site}.')
+        if not local_transforms:
+            reports.append(_unresolved_report(descriptor,human_site,h,model_site=model_site,model_aa=w['sequence'][model_site-1],
+                independent_model_site=tm_hit,sensitivity_support=sum(row['mappings'][str(human_site)]==model_site for row in sensitivity),
+                sensitivity_settings=len(sensitivity),optimal_mapping_set=shared['optimal_mapping_sets'][str(human_site)],
+                reason=f'No viable target-excluded local backbone fit at the mapped model residue {model_site}; site remains unresolved.'))
+            continue
         selected=local_transforms.get(10) or local_transforms[min(local_transforms,key=lambda x:abs(x-10))]
         write_json(site_out/'transforms/local.json',selected)
         bounds=descriptor.get('domains') or sc.get('domains')
@@ -219,13 +255,14 @@ def run_multisite_analysis(config, root, fetch=True):
         'Listed variants are interpreted independently; no combined mutant or haplotype is inferred.'])
     write_json(out/'summary.json',summary)
     pd.DataFrame([dict(human_site=r['human_site'],human_aa=r['human_aa'],model_site=r['model_site'],
+        status=r.get('status','resolved'),
         model_aa=r['model_aa'],identity_conserved=r['identity_conserved'],
         sensitivity_support=r['sensitivity_support'],sensitivity_settings=r['sensitivity_settings'],
-        independent_model_site=r['independent_model_site'],global_CA_distance_A=r['global_CA_distance_A'],
-        local_CA_distance_A=r['selected_local_fit']['variant_ca_distance_A'],
-        local_backbone_RMSD_A=r['selected_local_fit']['rmsd_A'],
-        human_plddt=r['plddt']['human'],model_plddt=r['plddt']['model'],
-        human_relative_sasa=r['relative_sasa']['human'],model_relative_sasa=r['relative_sasa']['model'])
+        independent_model_site=r['independent_model_site'],global_CA_distance_A=r.get('global_CA_distance_A'),
+        local_CA_distance_A=(r['selected_local_fit']['variant_ca_distance_A'] if r.get('selected_local_fit') else None),
+        local_backbone_RMSD_A=(r['selected_local_fit']['rmsd_A'] if r.get('selected_local_fit') else None),
+        human_plddt=r['plddt']['human'],model_plddt=r['plddt'].get('model'),
+        human_relative_sasa=r.get('relative_sasa',{}).get('human'),model_relative_sasa=r.get('relative_sasa',{}).get('model'))
         for r in reports]).to_csv(out/'site_comparison.csv',index=False)
     interpretation_rows=[]
     for r in reports:
@@ -243,6 +280,11 @@ def run_multisite_analysis(config, root, fetch=True):
     lines=['# Structural correspondence summary','',
         f"Shared identity: {shared['sequence_identity_percent']:.2f}% across {shared['aligned_pairs']} aligned pairs.",'']
     for report in reports:
+        if report.get('status')=='unresolved':
+            lines.extend([f"## Human {report['human_aa']}{report['human_site']} → unresolved",'',
+                f"Variants: {', '.join(report['variant_notations']) or 'not specified'}; {report['resolution_reason']}",
+                f"Sequence sensitivity: {report['sensitivity_support']}/{report['sensitivity_settings']} settings yielded a model residue; independent full-protein mapping: {report['independent_model_site']}.",''])
+            continue
         local=report['selected_local_fit']
         lines.extend([f"## Human {report['human_aa']}{report['human_site']} → model {report['model_aa']}{report['model_site']}",'',
             f"Variants: {', '.join(report['variant_notations']) or 'not specified'}; numbering: {report['numbering_convention']}.",

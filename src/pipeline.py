@@ -77,12 +77,15 @@ def independent_alignment(proteins,site):
         if bb!='-':j+=1
         columns.append(dict(human_residue=i+1 if aa!='-' else None,model_residue=j+1 if bb!='-' else None,human_aa=aa,model_aa=bb))
         if aa!='-' and bb!='-':pairs.append((i,j))
-    pair=np.array(pairs);hit=next(row['model_residue'] for row in columns if row['human_residue']==site[0]+1)
+    pair=np.array(pairs)
+    hit=(next(row['model_residue'] for row in columns if row['human_residue']==site[0]+1)
+         if site is not None else None)
     return dict(matrix=matrix4(r.u.T,r.t).tolist(),pairs=pair,columns=columns,
         summary=dict(method='Independent full-length TM-align; no supplied sequence correspondence',human_tm_score=float(r.tm_norm_chain2),
             model_tm_score=float(r.tm_norm_chain1),reported_rmsd_A=float(r.rmsd),
             returned_transform_rmsd_A=rmsd(h['ca'][pair[:,0]],w['ca'][pair[:,1]]@r.u.T+r.t),
-            matched_pairs=len(pair),model_at_human_site=hit,supports_sequence_site=hit==site[1]+1))
+            matched_pairs=len(pair),model_at_human_site=hit,
+            supports_sequence_site=(hit==site[1]+1 if site is not None else None)))
 
 
 def matrix4(r,t):

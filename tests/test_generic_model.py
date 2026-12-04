@@ -2,6 +2,9 @@ from pathlib import Path
 import pytest
 from src.yaml_config import resolve_yaml
 from src.pipeline import load_inputs
+from src.multisite import _shared_anchor
+from src.yaml_workflow import approve_correspondences
+import numpy as np
 
 
 def write_yaml(tmp_path, text):
@@ -59,3 +62,27 @@ def test_model_species_mismatch_is_rejected(tmp_path, monkeypatch):
     monkeypatch.setattr('src.pipeline.load_protein', lambda *args, **kwargs: fake)
     with pytest.raises(ValueError,match='species mismatch'):
         load_inputs(config,tmp_path,fetch=False)
+
+
+class Alignment:
+    def __init__(self, model_indices):
+        self.indices=np.array([list(range(len(model_indices))),model_indices])
+
+
+def test_multisite_anchor_skips_unmapped_first_and_intermediate_sites():
+    alignment=Alignment([0,-1,2,3])
+    assert _shared_anchor(alignment,[2,3,4])==(2,2)
+    assert _shared_anchor(alignment,[1,2,4])==(0,0)
+
+
+def test_multisite_anchor_handles_all_unmapped_sites():
+    assert _shared_anchor(Alignment([-1,-1,-1]),[1,2,3]) is None
+
+
+def test_unresolved_site_cannot_be_approved(tmp_path):
+    (tmp_path/'analysis').mkdir()
+    (tmp_path/'decisions.json').write_text('{}')
+    (tmp_path/'resolved_config.yaml').write_text('visualization: {}')
+    (tmp_path/'analysis/summary.json').write_text('{"sites":[{"human_site":10,"status":"unresolved"}]}')
+    with pytest.raises(ValueError,match='unresolved'):
+        approve_correspondences(tmp_path,[10])

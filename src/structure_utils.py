@@ -134,7 +134,7 @@ def superpose(human, worm, table, site, cfg):
         rotation, translation = kabsch(x[mask], y[mask])
     aligned = y @ rotation+translation
     full_mobile = worm['ca'] @ rotation+translation
-    local_mask = np.abs(wi-site[1]) <= 10
+    local_mask = np.ones(len(wi),dtype=bool) if site is None else (np.abs(wi-site[1]) <= 10)
     orthogonal = bool(np.allclose(rotation.T @ rotation, np.eye(3), atol=1e-10))
     determinant = float(np.linalg.det(rotation))
     error = float(np.max(np.abs(pdist(worm['ca'][::10])-pdist(full_mobile[::10]))))
@@ -145,9 +145,9 @@ def superpose(human, worm, table, site, cfg):
     summary = dict(total_pairs=len(x), initial_pairs=int(eligible.sum()), initial_rmsd=initial,
                    refined_pairs=int(mask.sum()), retained_percent_initial=100*float(mask.sum()/eligible.sum()),
                    retained_percent_all=100*float(mask.mean()), refined_rmsd=rmsd(x[mask], aligned[mask]),
-                   all_pairs_rmsd=rmsd(x, aligned), variant_ca_distance=float(np.linalg.norm(human['ca'][site[0]]-full_mobile[site[1]])),
+                   all_pairs_rmsd=rmsd(x, aligned), variant_ca_distance=(None if site is None else float(np.linalg.norm(human['ca'][site[0]]-full_mobile[site[1]]))),
                    local_rmsd_same_global_transform=rmsd(x[local_mask], aligned[local_mask]), local_pairs=int(local_mask.sum()),
-                   local_window='worm variant +/-10 residues; no independent local refit',
+                   local_window=('shared all-pairs transform; no target anchor' if site is None else 'model variant +/-10 residues; no independent local refit'),
                    min_plddt=cfg.min_plddt, outlier_threshold_A=cfg.max_distance,
                    max_iterations=cfg.iterations, iterations=iteration+1, converged=converged,
                    rotation_orthogonal=orthogonal, rotation_determinant=determinant,
