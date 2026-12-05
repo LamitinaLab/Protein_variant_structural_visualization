@@ -20,6 +20,10 @@ structural:
   local_atoms: [N, CA, C]
   exclude_independent_candidate: true
   independent_alignment: true
+  local_min_residues: 6
+  local_min_atoms: 18
+  local_min_flank_residues: 2
+  local_min_retention: 0.5
 rendering:
   protein_colors: ['#387FD9', '#E58B35']
   highlight_colors: ['#26E6FF', '#F3E329']

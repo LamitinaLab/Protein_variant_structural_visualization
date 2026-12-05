@@ -135,7 +135,7 @@ class OptionCScene(SimpleScene):
         draw.text((40*s,84*s),self.data.get('alignment_caption','Local backbone superposition'),font=font(26*s),fill='#CAD4DF')
         if state['phase']==5:
             draw.text((40*s,951*s),self.data.get('final_annotation','Corresponding positions in a conserved protein backbone'),font=font(39*s),fill='white')
-        draw.text((40*s,1032*s),self.data.get('model_footer','AlphaFold-predicted wild-type structures | Local backbone alignment'),font=font(27*s),fill='#CAD4DF')
+        draw.text((40*s,1032*s),self.data.get('model_footer','AlphaFold-predicted wild-type structures | Local backbone alignment'),font=font(self.data.get('footer_font_size',27)*s),fill='#CAD4DF')
         protect=self.protect_atoms();occupied=[];max_overlap=0
         for i,(point,label,color,offset) in enumerate(zip([self.project(v) for v in ca_display],
                 self.data.get('residue_labels',('Human V642','C. elegans E615')),cfg.highlight_colors,((-285,-100),(65,65)))):

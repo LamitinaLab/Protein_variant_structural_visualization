@@ -2,8 +2,9 @@ from pathlib import Path
 import pytest
 from src.yaml_config import resolve_yaml
 from src.pipeline import load_inputs
-from src.multisite import _shared_anchor
+from src.multisite import _local_fit, _shared_anchor, LocalFitError
 from src.yaml_workflow import approve_correspondences
+from src.yaml_workflow import analyze_project
 import numpy as np
 
 
@@ -86,3 +87,73 @@ def test_unresolved_site_cannot_be_approved(tmp_path):
     (tmp_path/'analysis/summary.json').write_text('{"sites":[{"human_site":10,"status":"unresolved"}]}')
     with pytest.raises(ValueError,match='unresolved'):
         approve_correspondences(tmp_path,[10])
+
+
+def test_section_three_freezes_partial_correspondence_without_reanalysis(tmp_path, monkeypatch):
+    (tmp_path/'analysis').mkdir()
+    resolved=tmp_path/'resolved_config.yaml'; resolved.write_text('visualization: {}')
+    summary={'sites':[
+        {'human_site':10,'human_aa':'A','model_site':None,'model_aa':None,'status':'unresolved',
+         'resolution_reason':'gap','sensitivity_support':0,'sensitivity_settings':18},
+        {'human_site':20,'human_aa':'G','model_site':21,'model_aa':'G','status':'resolved',
+         'global_CA_distance_A':1.2,'selected_local_fit':{'variant_ca_distance_A':0.4}}]}
+    (tmp_path/'analysis/summary.json').write_text(__import__('json').dumps(summary))
+    monkeypatch.setattr('src.yaml_workflow.analyze',lambda root,download_missing=True: summary)
+    analyze_project(tmp_path,download_missing=False)
+    import yaml
+    frozen=yaml.safe_load(resolved.read_text())['analyzed_site_correspondence']
+    assert frozen[0]['model_residue'] is None and frozen[0]['global_CA_distance_A'] is None
+    assert frozen[0]['status']=='unresolved' and frozen[0]['resolution_reason']=='gap'
+    assert frozen[1]['global_CA_distance_A']==1.2
+
+
+def _synthetic_proteins(n=12,corrupt=0,split_domain=False):
+    fixed=[];mobile=[]
+    rotation=np.array([[0.,-1.,0.],[1.,0.,0.],[0.,0.,1.]])
+    translation=np.array([12.,-4.,3.])
+    for i in range(n):
+        base=np.array([float(i)*3.,(i%2)*1.2,0.])
+        fixed.append(base)
+        if split_domain and i>=n//2:
+            second=np.array([[0.,0.,1.],[0.,1.,0.],[-1.,0.,0.]])
+            mobile.append((base-translation)@second)
+        else: mobile.append((base-translation)@rotation)
+    for i in range(corrupt): mobile[i+4]=mobile[i+4]+np.array([100.,0.,0.])
+    def pack(points):
+        residues=[]
+        for p in points:
+            residues.append({a:type('Atom',(),{'coord':p+off})() for a,off in [('N',np.array([0.,.1,0.])),('CA',np.zeros(3)),('C',np.array([0.,-.1,0.]))]})
+        return {'ca':np.array(points),'plddt':np.full(n,95.),'residues':residues}
+    return pack(fixed),pack(mobile)
+
+
+def _local_settings():
+    return dict(local_atoms=['N','CA','C'],local_guard=2,min_plddt=70.,outlier_distance=3.,max_iterations=20,
+                local_min_residues=6,local_min_atoms=18,local_min_flank_residues=2,local_min_retention=.5)
+
+
+def test_local_fit_requires_independent_multi_residue_coverage():
+    proteins=_synthetic_proteins();pairs=np.array([[i,i] for i in range(12)])
+    result=_local_fit(proteins,pairs,(6,6),_local_settings(),10)
+    assert result['fit']['retained_residues']>=6 and result['fit']['retained_atoms']>=18
+    with pytest.raises(LocalFitError,match='Insufficient'):
+        _local_fit(proteins,pairs[:1],(0,0),_local_settings(),1)
+
+
+def test_local_fit_handles_independently_rotated_domains():
+    proteins=_synthetic_proteins(n=24,split_domain=True);pairs=np.array([[i,i] for i in range(24)])
+    result=_local_fit(proteins,pairs[np.abs(pairs[:,0]-4)<=6],(4,4),_local_settings(),6)
+    assert result['fit']['retained_residues']>=6
+    assert result['fit']['held_out_target_CA_distance_A']<1e-3
+
+
+def test_local_fit_rejects_degenerate_single_residue_fit():
+    proteins=_synthetic_proteins();settings=_local_settings();settings['local_guard']=0
+    with pytest.raises(LocalFitError,match='Insufficient'):
+        _local_fit(proteins,np.array([[0,0]]),(6,6),settings,1)
+
+
+def test_local_fit_rejects_excessive_local_outliers():
+    proteins=_synthetic_proteins(corrupt=8);pairs=np.array([[i,i] for i in range(12)])
+    with pytest.raises(LocalFitError,match='coverage|retention'):
+        _local_fit(proteins,pairs,(6,6),_local_settings(),10)

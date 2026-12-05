@@ -91,7 +91,7 @@ class SimpleScene(PresentationScene):
         oldscale=self.data.get('overview_reference_scale')
         if oldscale is None:
             oldscale=float(pd.read_csv('output/analysis/presentation_v2/preview_frame_measurements.csv').iloc[0].camera_scale)
-        self.requested_overview=oldscale*(.70/.63)/cfg.initial_size_gain
+        self.requested_overview=oldscale*(.70/.63)/cfg.initial_size_gain/data.get('overview_magnification_gain',1.)
         self.detailed_overview_scale=oldscale
         self.framing=[]
         self.backend['alignment']=self.data.get('alignment_backend','Saved local backbone transform, fixed for every frame')
@@ -163,7 +163,7 @@ class SimpleScene(PresentationScene):
                     draw.ellipse((point[0]-radius,point[1]-radius,point[0]+radius,point[1]+radius),outline=color,width=max(1,round(2*s)))
         if state['phase']==5:
             text(40,951,self.data.get('final_annotation','Corresponding positions in a conserved protein backbone'),39)
-        text(40,1032,self.data.get('model_footer','AlphaFold-predicted wild-type structures | Local backbone alignment'),27,'#CAD4DF')
+        text(40,1032,self.data.get('model_footer','AlphaFold-predicted wild-type structures | Local backbone alignment'),self.data.get('footer_font_size',27),'#CAD4DF')
         return np.array(image)
 
 

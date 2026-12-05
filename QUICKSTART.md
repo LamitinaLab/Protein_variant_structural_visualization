@@ -55,3 +55,71 @@ The optional `animation: {movie_type: detailed}` uses the existing methodology m
 Restart the kernel, rerun section 1 with the same YAML, and continue at the next incomplete section. A matching run reuses its cached data and resolved configuration. A different YAML cannot overwrite an existing run. Changes to global defaults do not alter an existing run: its `defaults.yaml`, `resolved_config.yaml`, `config.json`, and `decisions.json` remain in the run. Each movie name includes the run ID, mode, alignment, and selected site positions to avoid collisions. Existing PNPT1, WDR36, and PDHA1 results and JSON configurations remain readable.
 
 If a configured variant or site override fails validation, correct the YAML before scientific analysis. If you need to change an already initialized run's source YAML, use a new run ID or output directory so the prior run stays intact. Historical backups, retired scripts, old configuration templates and retired legacy runs are kept in the sibling `../historical_backups/` directory, with their original paths and SHA-256 checksums recorded in its manifest.
+# Scientific methodology 3.0
+
+New JSON and YAML analyses share one scientific engine. Existing results remain
+readable through review tools; Section 3 refuses to resume an incompatible or
+unversioned analysis. Initialize a separate run and reuse cached inputs to reanalyze.
+
+Review positional correspondence, exact/non-gap sequence sensitivity, independent
+structural correspondence, global/domain support, all local fitting results, reference
+conservation and biological suitability separately. A valid fit is not automatic
+approval or evidence of equivalent biological effects. Each local window is reported
+for `sequence`, `tm_align` and `consensus`; target assignments remain fixed.
+
+Section 4 positional approvals permit global visualization, including when local
+fitting fails. Section 5 `alignment='auto'` now selects global. For a local view,
+review and approve an exact method/window in `FIT_APPROVALS`, for example
+`{378: 'local:tm_align:5'}`, then select that same alignment in Section 5.
+`local` explicitly selects the legacy-named sequence fit; `domain` requires a saved
+domain transform. Explicit source/window and domain views use single-site mode.
+No method is selected by lowest RMSD. Structural and consensus fits reuse TM-align
+correspondence and must not be called independent validation of that correspondence.
+
+`analysis/methodology.json` records component versions, resolved settings, source
+hashes/revision/dirty state and input checksums. These also accompany summaries,
+resolved YAML snapshots and new archive manifests.
+
+## Compact notebook review and presentation
+
+Restart the kernel after updating the source modules. Section 3 displays grouped
+tables instead of the wide CSV; the complete CSV/JSON outputs remain available.
+Section 4 reviews all configured windows for sequence, TM-align and consensus fits,
+with coverage, geometry and rejection reasons in separate tables. Section 4b is
+a separate approval cell: `APPROVED_SITES=[]` and `FIT_APPROVALS={}` submit nothing
+by default, and recorded decisions are displayed explicitly. Empty inputs leave
+previously recorded decisions unchanged; they do not revoke approvals.
+
+Run the Section 5 alignment-list cell before selecting a preview. A valid identifier
+is not an approval. Select the exact approved source/window, such as
+`ALIGNMENT='local:tm_align:5'`. Audience-facing movie text uses the readable label
+"Local TM-align-derived superposition (±5 residues)". Existing output files are
+preserved. Section 5's `REGENERATE_PREVIEW=True` creates a new numbered preview;
+`REGENERATE_FIGURES=True` requests a new figure package. Both default to `False`.
+
+Existing saved reports are not rewritten automatically. `review_science(run_dir)`
+renders the current shared tables from existing JSON without recomputing science
+or modifying that run. Stored notebook outputs are historical until cells are rerun.
+
+## Regenerating visualization outputs
+
+Keep `GENERATE_PREVIEW=True` to execute Section 5, then enable either regeneration
+control as needed. Scientific analysis and correspondence/fit approvals are reused.
+New output names receive `__r002`, `__r003`, …; previous outputs remain in place.
+The current figure package and preview are recorded in
+`analysis/visualization_outputs.json`, `decisions.json` and `resolved_config.yaml`.
+Turn the regeneration controls off after producing the comparison you want.
+
+Reuse warns when renderer version/source hashes differ, or provenance is unknown
+for older outputs. It does not silently rerender. Regeneration resets preview
+approval and supersedes the previous final movie registration. Review the new
+current outputs and explicitly approve Section 6 again. A known renderer change
+since preview generation blocks final rendering until a new preview is reviewed.
+Final rendering uses the current preview's saved rendering settings and creates
+a versioned final movie; repeated final execution validates and reuses that final.
+
+Historical outputs retain explicit archive roles. Readiness checks current
+registrations, generations, checksums and preview approval. If a previously finalized
+visualization is regenerated, archiving waits for a new approved final. Science-only
+runs without a final movie remain supported. Previews remain review assets excluded
+from archives by default; their provenance and the final's preview checksum remain recorded.

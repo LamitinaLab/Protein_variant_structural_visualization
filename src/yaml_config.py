@@ -27,7 +27,8 @@ SITE_KEYS={'precursor_residue','reference_sequence','model_residue','model_refer
 VISUAL={'mode','sites','alignment'}
 SEQUENCE={'matrix','gap_open','gap_extend','matrices','gap_settings'}
 STRUCTURAL={'min_plddt','outlier_distance','max_iterations','local_windows','local_guard','local_atoms',
-            'exclude_independent_candidate','independent_alignment'}
+            'exclude_independent_candidate','independent_alignment','local_min_residues','local_min_atoms',
+            'local_min_flank_residues','local_min_retention'}
 RENDERING={'protein_colors','highlight_colors','background','atom_radius','ca_radius','stick_radius',
            'helix_width','strand_width'}
 ANIMATION={'movie_type','simplified_phases','detailed_phases','resolution','fps','preview_resolution',
@@ -110,6 +111,10 @@ def _validate_preferences(settings):
     if not isinstance(structure['local_atoms'],list) or not structure['local_atoms'] or any(
         atom not in ('N','CA','C','O') for atom in structure['local_atoms']):
         raise ValueError('structural.local_atoms must use N, CA, C, or O.')
+    for key in ('local_min_residues','local_min_atoms','local_min_flank_residues'):
+        if not isinstance(structure[key],int) or structure[key]<1:raise ValueError(f'structural.{key} must be a positive integer.')
+    if not isinstance(structure['local_min_retention'],(int,float)) or not 0<structure['local_min_retention']<=1:
+        raise ValueError('structural.local_min_retention must be in (0, 1].')
     for key in ('protein_colors','highlight_colors'):
         colors=render[key]
         if not isinstance(colors,list) or len(colors)!=2 or any(not isinstance(color,str) or

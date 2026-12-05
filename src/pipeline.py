@@ -118,6 +118,12 @@ def local_window_record(window,fit):
 
 
 def run_analysis(config,root,fetch=True):
+    # All newly executed configurations use the same versioned engine.
+    from src.multisite import run_multisite_analysis
+    return run_multisite_analysis(config,root,fetch=fetch)
+
+
+def _historical_run_analysis(config,root,fetch=True):
     writable_run(root);validate_for_analysis(config);root=Path(root);out=root/'analysis';(out/'transforms').mkdir(parents=True,exist_ok=True)
     proteins=load_inputs(config,root,fetch=fetch);h,w=proteins
     al,table,site,seq=align_sequences(proteins,config)
@@ -215,8 +221,14 @@ def scene_data(config,root):
         fits['global']=dict(matrix=np.array(global_source['matrix']),
             fit=dict(rmsd_A=global_stats['refined_rmsd'],fitted_residues=global_stats['refined_pairs'],
                 fitted_atoms=global_stats['refined_pairs'],variant_ca_distance_A=selected['global_CA_distance_A']))
-        local_source=json.loads((site_root/'transforms/local.json').read_text())
-        local_source['matrix']=np.array(local_source['matrix']);fits['local']=local_source
+        alignment=config.get('presentation_alignment')
+        if alignment and alignment!='global':
+            from src.evidence import load_transform
+            local_source=load_transform(root,selected,alignment)
+            local_source['matrix']=np.array(local_source['matrix']);fits[alignment]=local_source
+        elif alignment is None and (site_root/'transforms/local.json').is_file():
+            local_source=json.loads((site_root/'transforms/local.json').read_text())
+            local_source['matrix']=np.array(local_source['matrix']);fits['local']=local_source
         if selected.get('domain') and selected['domain'].get('sequence_constrained'):
             domain=selected['domain']['sequence_constrained'];domain['matrix']=np.array(domain['matrix'])
             fits['domain']=domain
@@ -272,7 +284,7 @@ def register_outputs(config,root,paths,key):
 
 def fixed_simplified_scene_data(data,selected):
     """Use one saved alignment throughout a simplified movie, without mutation."""
-    if selected not in ('global','local') or selected not in data['fits']:
+    if selected not in data['fits']:
         raise ValueError(f'Choose an available simplified alignment: global or local; got {selected!r}.')
     fixed=data['fits'][selected]
     result={**data,'fits':{**data['fits'],'global':fixed,'local':fixed}}
@@ -316,8 +328,10 @@ def render_movie(config,root,preview=True,approved=False,path_override=None):
     from src.refined_animation import PresentationScene,reusable_geometry
     from src.simple_presentation import SimpleScene
     simple=config['animation']['movie_type']=='simplified';data=scene_data(config,root)
-    if 'local' not in data['fits']:raise ValueError('No validated local fit; select or calculate a defensible fit before rendering.')
-    if simple:data=fixed_simplified_scene_data(data,config['animation'].get('alignment_for_simplified','local'))
+    explicit=config.get('presentation_alignment')
+    if explicit:data=fixed_simplified_scene_data(data,explicit)
+    elif simple:data=fixed_simplified_scene_data(data,config['animation'].get('alignment_for_simplified','local'))
+    elif 'local' not in data['fits']:raise ValueError('Detailed transition movie requires a validated local fit or an explicit fixed alignment.')
     cfg=animation_config(config,simple);resolution=tuple(config['animation'].get('preview_resolution',[960,540])) if preview else tuple(cfg.resolution)
     fps=config['animation'].get('preview_fps',15) if preview else cfg.fps
     out=Path(root)/'movies';out.mkdir(exist_ok=True)
@@ -331,5 +345,5 @@ def render_movie(config,root,preview=True,approved=False,path_override=None):
             for i in tqdm(range(round(cfg.duration*fps)),desc='Movie'):writer.append_data(scene.frame(i/fps))
     finally:scene.close()
     validation=validate_movie(path,resolution,fps,cfg.duration)
-    if not preview:register_outputs(config,root,[path],'approved_movies')
+    if not preview and not config.get('_defer_registration'):register_outputs(config,root,[path],'approved_movies')
     return validation

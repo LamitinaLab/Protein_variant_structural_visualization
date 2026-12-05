@@ -27,16 +27,24 @@ def _site_reports(root):
 
 def select_sites(config,root,selected='all',mode='auto',alignment='auto'):
     reports=_site_reports(root)
-    selected=list(reports) if selected=='all' else list(selected)
+    unresolved=[n for n,r in reports.items() if r.get('status')=='unresolved']
+    if selected=='all':selected=[n for n in reports if n not in unresolved]
+    else:
+        selected=list(selected)
+        blocked=[n for n in selected if n in unresolved]
+        if blocked:raise ValueError(f'Cannot visualize unresolved correspondences: {blocked}.')
     if not selected or len(selected)!=len(set(selected)) or any(x not in reports for x in selected):
         raise ValueError(f'Select one or more analyzed human sites from {list(reports)}.')
     mode=('single' if len(selected)==1 else 'sequential') if mode=='auto' else mode
     if mode not in ('single','simultaneous','sequential'):raise ValueError('Movie mode must be single, simultaneous, or sequential.')
     if mode=='single' and len(selected)!=1:raise ValueError('Single mode requires exactly one selected site.')
     if mode!='single' and len(selected)<2:raise ValueError(f'{mode} mode requires two or more selected sites.')
-    alignment=('local' if mode=='single' else 'global') if alignment=='auto' else alignment
-    if alignment not in ('global','local'):raise ValueError('Alignment must be global or local.')
+    alignment='global' if alignment=='auto' else alignment
+    from src.evidence import load_transform
+    for n in selected:load_transform(root,reports[n],alignment)
     if mode=='simultaneous' and alignment!='global':raise ValueError('Simultaneous views require one shared global transformation.')
+    if mode!='single' and alignment not in ('global','local'):
+        raise ValueError('Explicit source/window and domain transformations require a single-site view.')
     if mode=='sequential' and alignment=='local':
         site_settings=config.get('visualization',{}).get('site_alignments',{})
         for n in selected:
@@ -59,8 +67,9 @@ class MultiSiteScene:
         self.site_labels={n:presentation_labels(config,self.reports[n]) for n in selected}
         self.proteins=load_inputs(config,root,fetch=False)
         self.global_fit=np.asarray(json.loads((self.root/'analysis/global_transform.json').read_text())['matrix'],float)
-        self.local_fits={n:np.asarray(json.loads((self.root/'analysis/sites'/f'{self.reports[n]["human_aa"]}{n}'/
-            'transforms/local.json').read_text())['matrix'],float) for n in selected}
+        from src.evidence import load_transform
+        self.local_fits=({n:np.asarray(load_transform(root,self.reports[n],alignment)['matrix'],float) for n in selected}
+                         if alignment!='global' else {})
         r=config['rendering'];self.colors=r['protein_colors'];self.highlights=r['highlight_colors'];self.background=r['background']
         cfg=Config(helix_width=r['helix_width'],strand_width=r['strand_width'])
         self.plotter=pv.Plotter(off_screen=True,window_size=self.resolution,lighting='three lights')
@@ -85,7 +94,7 @@ class MultiSiteScene:
         oriented=(all_ca-self.center)@basis
         self.separation=float(np.ptp(oriented[:,0])+15)
         aspect=self.resolution[0]/(self.resolution[1]*.70)
-        self.overview_scale=max(np.ptp(oriented[:,1])*.60,(self.separation+2*np.max(np.linalg.norm(oriented,axis=1)))/aspect*.56)
+        self.overview_scale=max(np.ptp(oriented[:,1])*.60,(self.separation+2*np.max(np.linalg.norm(oriented,axis=1)))/aspect*.56)/1.10
         self.close_scale=11.0
         p.show(auto_close=False,interactive=False)
 
@@ -131,7 +140,7 @@ class MultiSiteScene:
         elif isinstance(force,int):
             state.update(focus=self._target(force,self.global_fit),scale=self.close_scale,
                 visible=[force],opacity=1,spread=0,current=force)
-        fit=self.local_fits[self.selected[0]] if self.mode=='single' and self.alignment=='local' else self.global_fit
+        fit=self.local_fits[self.selected[0]] if self.mode=='single' and self.alignment!='global' else self.global_fit
         local_transition=self.mode=='sequential' and t>=22 and (t-22)%7<2
         if self.alignment=='local' and state['current'] is not None and self.mode=='sequential' and not local_transition:
             fit=self.local_fits[state['current']]
@@ -152,6 +161,12 @@ class MultiSiteScene:
                     actor.user_matrix=transform;actor.visibility=n in state['visible'] and state['opacity']>0
                     actor.prop.opacity=state['opacity'] if n in state['visible'] else 0
         focus=q@(state['focus']-self.center)
+        if state['current'] is None:
+            points=np.vstack([protein['ca']@np.asarray(self.cartoons[side].user_matrix)[:3,:3].T+
+                np.asarray(self.cartoons[side].user_matrix)[:3,3]-focus for side,protein in enumerate(self.proteins)])
+            aspect=self.resolution[0]/(self.resolution[1]*.70)
+            state['scale']=max(state['scale'],(np.max(np.abs(points[:,1]))+2.2)/.98,
+                (np.max(np.abs(points[:,0]))+2.2)/(aspect*.95))
         p=self.plotter;p.camera.position=focus+np.array([0,0,450]);p.camera.focal_point=focus
         p.camera.up=(0,1,0);p.camera.parallel_scale=float(state['scale']);p.reset_camera_clipping_range();p.render()
         image=Image.fromarray(p.screenshot(return_img=True)[:,:,:3]);draw=ImageDraw.Draw(image)
@@ -161,7 +176,8 @@ class MultiSiteScene:
         def label(x,y,value,size,color='white'):
             draw.text((int(x*factor),int(y*factor)),value,font=font(max(10,size*factor)),fill=color)
         label(40,20,f'{self.config["human"]["gene"]} and {self.config["model"]["gene"]} structural comparison',44)
-        caption='Global structural superposition' if fit is self.global_fit else 'Site-specific local backbone superposition'
+        from src.scientific_reporting import alignment_description
+        caption=alignment_description('global' if fit is self.global_fit else self.alignment)
         label(40,78,caption,26,'#CAD4DF')
         if t<13 and force is None:
             progress=1-state['spread'];base=self.site_labels[self.selected[0]]
@@ -194,16 +210,19 @@ class MultiSiteScene:
             conclusion=(self.site_labels[state['current']]['final_annotation'] if state['current'] is not None else
                 ('Conserved residues at structurally corresponding positions' if all(
                     self.reports[n]['identity_conserved'] for n in self.selected) else
-                    'Corresponding backbone positions in a conserved structure'))
+                    'Different residues at structurally corresponding positions'))
             label(40,945,conclusion,39)
-        label(40,1032,'Predicted wild-type AlphaFold structures',26,'#CAD4DF')
+        label(40,1032,'Predicted wild-type AlphaFold models',30,'#CAD4DF')
         return np.asarray(image)
 
 
 def _filename(config,mode,sites,kind,suffix):
+    mode=mode.replace(':','_')
     tokens='_'.join(str(n) for n in sites)
     if len(tokens)>60:tokens='_'.join(str(n) for n in sites[:3])+'_'+hashlib.sha256(tokens.encode()).hexdigest()[:12]
-    return f'{config["run_id"]}_{mode}_{tokens}_{kind}.{suffix}'
+    revision=config.get('_visualization_revision',1)
+    tag=f'__r{revision:03d}' if revision>1 else ''
+    return f'{config["run_id"]}_{mode}_{tokens}_{kind}{tag}.{suffix}'
 
 
 def movie_output_name(config,mode,sites,alignment,preview):
@@ -227,7 +246,7 @@ def generate_multisite_figures(config,root,selected='all',mode='auto',alignment=
             Image.fromarray(scene.frame(22,force=n)).save(path);paths.append(path)
     finally:scene.close()
     paths.extend(_sequence_panels(config,root,selected,mode,alignment))
-    register_outputs(config,root,paths,'final_figures')
+    if not config.get('_defer_registration'):register_outputs(config,root,paths,'final_figures')
     return paths
 
 
@@ -265,10 +284,11 @@ def _sequence_panels(config,root,selected,mode,alignment):
     return paths
 
 
-def render_multisite_movie(config,root,selected='all',mode='auto',alignment='auto',preview=True):
+def render_multisite_movie(config,root,selected='all',mode='auto',alignment='auto',preview=True,path_override=None):
     selected,mode,alignment=select_sites(config,root,selected,mode,alignment)
     root=Path(root);out=root/'movies';out.mkdir(exist_ok=True)
-    path=out/movie_output_name(config,mode,selected,alignment,preview)
+    path=Path(path_override) if path_override is not None else out/movie_output_name(config,mode,selected,alignment,preview)
+    if path.parent.resolve()!=out.resolve():raise ValueError('Movie must stay in the run movies directory.')
     if path.exists():raise FileExistsError(f'Movie exists: {path}')
     if mode=='single' and config['animation']['movie_type']=='simplified':
         from src.presentation_movie import render_presentation_movie
@@ -281,5 +301,5 @@ def render_multisite_movie(config,root,selected='all',mode='auto',alignment='aut
             for i in range(round(duration*fps)):writer.append_data(scene.frame(i/fps))
     finally:scene.close()
     result=validate_movie(path,resolution,fps,duration)
-    if not preview:register_outputs(config,root,[path],'approved_movies')
+    if not preview and not config.get('_defer_registration'):register_outputs(config,root,[path],'approved_movies')
     return result

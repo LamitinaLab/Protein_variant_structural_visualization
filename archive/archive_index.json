@@ -90,5 +90,28 @@
     "archive_path":"PDHA1_R378_legacy",
     "archive_bytes":19302943,
     "validation_status":"validated"
+  },
+  {
+    "archive_id":"PDHA1_R378_methodology_v3_manual",
+    "human_gene":"PDHA1",
+    "model_gene":"pdha-1",
+    "human_variant":"R378 missense",
+    "model_variant":" missense",
+    "human_accession":"P08559",
+    "model_accession":"P52899",
+    "model_organism":"Caenorhabditis elegans",
+    "archive_date":"2026-12-05T17:36:39.036643-05:00",
+    "sequence_identity":null,
+    "sequence_alignment_support":null,
+    "global_RMSD":null,
+    "domain_RMSD":null,
+    "local_RMSD":null,
+    "variant_CA_separation":null,
+    "human_plddt":null,
+    "model_plddt":null,
+    "final_interpretation":null,
+    "archive_path":"PDHA1_R378_methodology_v3_manual",
+    "archive_bytes":14880074,
+    "validation_status":"validated"
   }
 ]

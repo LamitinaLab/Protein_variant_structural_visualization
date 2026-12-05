@@ -25,7 +25,7 @@ def identifier(value):
     return str(value)
 
 
-def readiness(root):
+def readiness(root,archive_mode=False):
     root=Path(root);config=load_configuration(root/'config.json')
     required=config.get('required_files',[])
     summary_path=root/'analysis/summary.json'
@@ -35,6 +35,8 @@ def readiness(root):
         'analysis/global_transform.json' if multisite else 'analysis/transforms/global.json']
     required=list(dict.fromkeys(minimum+required+config.get('final_figures',[])+config.get('approved_movies',[])))
     missing=[p for p in required if not safe_file(root,p).is_file()]
+    from src.visualization_outputs import validate_current
+    missing.extend(validate_current(root,include_preview=not (archive_mode or (root/'manifest.json').is_file()),require_final=True))
     files=[p for p in root.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
     return dict(ready=not missing,missing=missing,required=required,files=len(files),bytes=sum(p.stat().st_size for p in files),
                 run_id=config['run_id'],human=config['human'],model=config['model'],variant=config['variant'],analysis_date=config.get('analysis_date'))
@@ -108,7 +110,7 @@ def check_movie(path):
 
 
 def validate_archive(directory,verify_imports=True,decode_movies=True):
-    root=Path(directory);cfg=load_configuration(root/'config.json');ready=readiness(root)
+    root=Path(directory);cfg=load_configuration(root/'config.json');ready=readiness(root,archive_mode=True)
     if not ready['ready']:raise ValueError(f'Archive missing required files: {ready["missing"]}')
     for p in root.rglob('*.ipynb'):
         import nbformat
@@ -180,7 +182,7 @@ from this directory using a Python environment matching requirements.txt. The no
 expensive analysis/rendering cells are disabled by default. Source imports prefer source_snapshot/.
 
 `structures/` retains original models and metadata; `analysis/` contains all supporting evidence and transforms;
-`figures/` and `movies/` contain only final approved assets. Scientific interpretation is in
+`figures/` and `movies/` contain approved assets and explicitly preserved historical visualizations. Scientific interpretation is in
 `analysis/summary.md` and `analysis/summary.json`. No variant-effect or functional-equivalence prediction is implied.
 
 `source_snapshot/` freezes the reader/pipeline and included run orchestration. `production_source/`,
@@ -206,7 +208,7 @@ Disabling original structures or source reduces offline reproducibility; restore
     manifest=dict(schema_version=1,archive_id=archive_id or cfg['run_id'],created_at=datetime.now(ZoneInfo('America/New_York')).isoformat(),
         protein_identifiers=dict(human=cfg['human'],model=cfg['model']),variant=cfg['variant'],
         structure_identifiers=summary.get('model_identifiers'),python_version=platform.python_version(),package_versions=packages,
-        source_git_commit=commit,analysis_configuration=cfg,scientific_summary=summary,validation=checked,
+        source_git_commit=commit,methodology=summary.get('methodology'),analysis_configuration=cfg,scientific_summary=summary,validation=checked,
         archive_options=options,omitted_files=omitted,
         total_payload_bytes=sum(f['bytes'] for f in files),files=files)
     (staging/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')

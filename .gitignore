@@ -7,6 +7,7 @@ __pycache__/
 
 # Generated project data and rendering products
 runs/
+restored_runs/
 active_run/
 output/
 structures/

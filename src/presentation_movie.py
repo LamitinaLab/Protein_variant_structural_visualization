@@ -14,6 +14,8 @@ from src.option_c_movie import OptionCScene
 from src.pipeline import animation_config, fixed_simplified_scene_data, register_outputs, scene_data
 from src.refined_animation import reusable_geometry
 from src.structure_utils import write_json
+from src.scientific_reporting import alignment_description
+from tqdm.auto import tqdm
 
 
 def _bright_color(value,white_fraction=.35):
@@ -42,8 +44,8 @@ def presentation_labels(config,report):
         if values:alias_parts.append(f"({' / '.join(values)} in {label})")
     human_lines=[' / '.join(human_variants)] if human_variants else [f"{report['human_aa']}{site} (wild-type position)"]
     if alias_parts:human_lines.append('; '.join(alias_parts))
-    conclusion=('Conserved residue at a structurally equivalent position' if report['identity_conserved']
-        else 'Corresponding backbone position in a conserved structure')
+    conclusion=('Conserved residue at a structurally corresponding position' if report['identity_conserved']
+        else 'Different residues at structurally corresponding positions')
     colors=config['rendering']['protein_colors']
     return dict(names=(f'{human_prefix} {human_gene}',f'{model_prefix} {model_gene.upper()}'),
         protein_label_colors=tuple(_bright_color(color) for color in colors),
@@ -56,16 +58,17 @@ def presentation_labels(config,report):
 
 def presentation_data(config,root,site,alignment):
     """Build scientific labels from one analyzed site, without mutation modeling."""
-    root=Path(root);settings={**config,'presentation_site':site}
+    root=Path(root);settings={**config,'presentation_site':site,'presentation_alignment':alignment}
     data=fixed_simplified_scene_data(scene_data(settings,root),alignment)
     reports=json.loads((root/'analysis/summary.json').read_text(encoding='utf-8'))['sites']
     report=next((item for item in reports if item['human_site']==site),None)
     if report is None:raise ValueError(f'Site {site} is absent from the validated analysis.')
     data.update(presentation_labels(config,report))
     data.update(
-        alignment_caption=f'{alignment.title()} structural superposition',
-        model_footer=f'Predicted wild-type AlphaFold structures | Fixed {alignment} alignment',
-        alignment_backend=f'Saved {alignment} structural transform fixed throughout',
+        alignment_caption=alignment_description(alignment),
+        model_footer='Predicted wild-type AlphaFold models | '+alignment_description(alignment),
+        alignment_backend=alignment_description(alignment)+'; fixed throughout',
+        overview_magnification_gain=1.10,footer_font_size=30,
         draw_ca_rings=False,opaque_label_backgrounds=False,
         final_boxes=[{'box':[220,405,0,0]},{'box':[1430,475,0,0]}])
     return data
@@ -74,10 +77,12 @@ def presentation_data(config,root,site,alignment):
 def select_final_camera(config,root,site,alignment,data):
     """Use the existing rendered visibility scan; cache its reproducible result."""
     root=Path(root)
-    fit_file=(root/'analysis/global_transform.json' if alignment=='global' else
-        root/'analysis/sites'/f'{data["proteins"][0]["sequence"][site-1]}{site}'/'transforms/local.json')
+    from src.evidence import transform_path
+    report=dict(human_site=site,human_aa=data['proteins'][0]['sequence'][site-1])
+    report=next(r for r in json.loads((root/'analysis/summary.json').read_text())['sites'] if r['human_site']==site)
+    fit_file=transform_path(root,report,alignment)
     fit_sha=hashlib.sha256(fit_file.read_bytes()).hexdigest()
-    destination=root/'analysis/visualization'/f'{site}_{alignment}_presentation_camera.json'
+    destination=root/'analysis/visualization'/f'{site}_{alignment.replace(":","_")}_presentation_camera.json'
     if destination.exists():
         saved=json.loads(destination.read_text(encoding='utf-8'))
         if saved.get('fit_sha256')!=fit_sha:
@@ -129,7 +134,7 @@ def render_presentation_movie(config,root,site,alignment,path,preview=True):
             macro_block_size=1,output_params=['-crf',str(20 if preview else a['crf']),
                 '-preset','medium','-movflags','+faststart','-an']) as writer:
             hold=None
-            for frame in range(round(cfg.duration*fps)):
+            for frame in tqdm(range(round(cfg.duration*fps)),desc='Presentation preview' if preview else 'Presentation movie'):
                 seconds=frame/fps
                 if seconds>=sum(cfg.phases[:-1]):
                     if hold is None:hold=scene.frame(sum(cfg.phases[:-1]))
@@ -141,5 +146,5 @@ def render_presentation_movie(config,root,site,alignment,path,preview=True):
     result.update(camera_selection={'azimuth':selection['azimuth'],'elevation':selection['elevation']},
         alignment=f'Saved {alignment} transform',final_hold_seconds=cfg.phases[-1])
     write_json(path.with_suffix('.validation.json'),result)
-    if not preview:register_outputs(config,root,[path],'approved_movies')
+    if not preview and not config.get('_defer_registration'):register_outputs(config,root,[path],'approved_movies')
     return result

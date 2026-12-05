@@ -63,7 +63,7 @@ def benchmark(scene,n=8):
     return info
 
 
-def validate_movie(path,resolution,fps,duration):
+def validate_movie(path,resolution,fps,duration,write_metadata=True):
     """Probe actual stream and decode selected frames using bundled FFmpeg."""
     path=Path(path)
     if not path.exists() or path.stat().st_size<1024:
@@ -87,7 +87,7 @@ def validate_movie(path,resolution,fps,duration):
             raise ValueError(f'Decoding failed at {t} seconds.')
     summary=dict(path=str(path),bytes=path.stat().st_size,resolution=resolution,fps=fps,
                  duration=actual,codec='h264',pixel_format='yuv420p',representative_frames_decoded=3)
-    write_json(path.with_suffix('.validation.json'),summary)
+    if write_metadata:write_json(path.with_suffix('.validation.json'),summary)
     return summary
 
 

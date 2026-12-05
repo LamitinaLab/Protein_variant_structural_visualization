@@ -195,12 +195,13 @@ def analyze(root,download_missing=True):
     root=Path(root);config=load_configuration(root/'config.json')
     summary_path=root/'analysis/summary.json'
     if summary_path.exists():
+        from src.methodology import check_resume
+        check_resume(load_summary(root))
         print(f'Analysis already exists: {summary_path}. Resuming without recomputation.')
         return load_summary(root)
     print('Running sequence correspondence, independent structural alignment, and target-excluded fits...')
     try:
-        summary=(run_multisite_analysis(config,root,fetch=download_missing)
-                 if config.get('yaml_schema')==2 or len(_sites(config))>1 else run_analysis(config,root,fetch=download_missing))
+        summary=run_multisite_analysis(config,root,fetch=download_missing)
     except Exception as exc:
         raise RuntimeError('Scientific analysis stopped. Review the numbered site, model residue, cached inputs, and analysis log before rerunning. '+str(exc)) from exc
     print(f'Analysis saved: {summary_path}')
@@ -218,11 +219,15 @@ def review_science(root):
     summary=load_summary(root)
     sites=summary.get('sites')
     if sites:
-        for s in sites:
-            print(f'Human {s["human_aa"]}{s["human_site"]} -> model {s["model_aa"]}{s["model_site"]}; '
-                  f'global CA {s["global_CA_distance_A"]:.2f} A; local CA {s["selected_local_fit"]["variant_ca_distance_A"]:.2f} A')
-            print('Sequence sensitivity:',s['sensitivity_support'],'/',s['sensitivity_settings'],
-                  '| independent structural site:',s['independent_model_site'])
+        import pandas as pd
+        from src.scientific_reporting import summary_markdown
+        interpretations=root/'analysis/substitution_interpretation.csv'
+        text=summary_markdown(summary,pd.read_csv(interpretations) if interpretations.is_file() else None)
+        from IPython import get_ipython
+        if get_ipython() is not None:
+            from IPython.display import display,Markdown
+            display(Markdown(text))
+        else:print(text)
     else:
         s=summary
         print(f'Human {s["variant"]["expected_human_aa"]}{s["variant"]["human_residue"]} -> '

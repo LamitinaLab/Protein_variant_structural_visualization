@@ -25,3 +25,28 @@ To check the workspace from the project root:
 ```
 
 The current workflow and optional-extension limits are documented in [QUICKSTART.md](QUICKSTART.md).
+# Current scientific engine
+
+Scientific methodology 3.0 uses the same analysis engine for new legacy JSON and
+YAML configurations. It reports positional evidence separately from local fitting
+validity, conservation and biological modeling suitability. Local fits use sequence,
+TM-align and consensus correspondences with identical safeguards and fixed target
+assignments. Explicit positional approval allows global views; local/domain views
+require separate transform approval. See QUICKSTART.md for selection syntax and
+version-aware resume behavior. Completed historical runs and archives retain their
+original results and frozen implementation.
+
+Notebook reporting uses shared compact evidence tables (`src/scientific_reporting.py`)
+for positional, sequence, global/domain/local structural, conservation and biological
+suitability evidence. Full diagnostics remain in JSON; Markdown reports contain
+readable tables. Section 4 separates review from explicit approvals, and Section 5
+lists valid visualization identifiers before selection. Audience labels describe
+the selected method in plain language. These presentation changes retain scientific
+methodology 3.0.0 and its numerical behavior.
+
+Section 5 reuses outputs by default. Explicit `regenerate_figures=True` or
+`regenerate_preview=True` creates numbered `__r002`, `__r003`, … outputs and
+preserves previous files and validation records. `analysis/visualization_outputs.json`
+records current assets, history, checksums and renderer provenance independently
+of scientific methodology. Final rendering follows the current preview and saved
+rendering settings; archive readiness checks current registrations and checksums.
