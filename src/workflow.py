@@ -212,13 +212,13 @@ def analyze(root,download_missing=True):
     return summary
 
 
-def review_science(root):
+def review_science(root,display_report=True):
     root=Path(root);summary_path=root/'analysis/summary.json'
     if not summary_path.exists():
         raise FileNotFoundError('Run section 3 (analysis) before scientific review.')
     summary=load_summary(root)
     sites=summary.get('sites')
-    if sites:
+    if sites and display_report:
         import pandas as pd
         from src.scientific_reporting import summary_markdown
         interpretations=root/'analysis/substitution_interpretation.csv'
@@ -228,7 +228,7 @@ def review_science(root):
             from IPython.display import display,Markdown
             display(Markdown(text))
         else:print(text)
-    else:
+    elif not sites:
         s=summary
         print(f'Human {s["variant"]["expected_human_aa"]}{s["variant"]["human_residue"]} -> '
               f'model {s["mapped_model_aa"]}{s["mapped_model_residue"]}')

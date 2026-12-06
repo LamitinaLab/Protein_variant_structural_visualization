@@ -1,10 +1,141 @@
 """Shared, presentation-only evidence tables; never changes scientific records."""
 import json
+import hashlib
 from pathlib import Path
 import pandas as pd
 
 UNAVAILABLE='Unavailable'
 SOURCE_NAMES={'sequence':'Sequence-derived','tm_align':'TM-align-derived','consensus':'Consensus'}
+
+
+def _mark(value):
+    return '✅' if value is True else '❌' if value is False else '—'
+
+
+def _display_matrix(title,frame):
+    from IPython.display import display,Markdown
+    display(Markdown('### '+title))
+    try:
+        styled=frame.style
+    except (ImportError,AttributeError):
+        display(frame)
+    else:
+        display(styled.hide(axis='index').set_properties(**{'text-align':'center'})
+                .map(lambda value:'color: #888' if value=='—' else ''))
+
+
+def correspondence_matrix(summary):
+    """Existing per-site evidence, without treating missing evidence as failure."""
+    rows=[]
+    for site in summary.get('sites',[]):
+        mapped=site.get('model_site') is not None
+        total=site.get('sensitivity_settings')
+        exact=site.get('sensitivity_exact_support',site.get('sensitivity_support'))
+        sequence=(_mark(exact==total)+f' {exact}/{total}') if mapped and total and exact is not None else '—'
+        independent=site.get('sequence_and_structure_agree') if mapped and site.get('independent_model_site') is not None else None
+        fits=[fit for group in site.get('local_methods',{}).values() for fit in group]
+        local=any(fit.get('valid') is True for fit in fits) if mapped and fits else None
+        rows.append({'Human':f"{site.get('human_aa') or '?'}{site['human_site']}",
+                     'Model':f"{site.get('model_aa') or '?'}{site['model_site']}" if mapped else '—',
+                     'Ref conserved':_mark(site.get('identity_conserved') if mapped else None),
+                     'Seq exact':sequence,'Independent':_mark(independent),'Local fit':_mark(local)})
+    return pd.DataFrame(rows,columns=['Human','Model','Ref conserved','Seq exact','Independent','Local fit'])
+
+
+def local_fit_matrix(summary,windows):
+    """Existing fit.valid results across configured local windows."""
+    rows=[]
+    for site in summary.get('sites',[]):
+        label=f"{site.get('human_aa') or '?'}{site['human_site']}"
+        for source,title in SOURCE_NAMES.items():
+            fits={fit['window']:fit for fit in site.get('local_methods',{}).get(source,[]) if 'window' in fit}
+            row={'Site':label,'Method':title}
+            for window in windows:
+                fit=fits.get(window)
+                row[f'±{window}']=_mark(fit.get('valid') if fit is not None and site.get('model_site') is not None else None)
+            rows.append(row)
+    return pd.DataFrame(rows,columns=['Site','Method']+[f'±{window}' for window in windows])
+
+
+def local_fit_measurements(summary,windows):
+    """Existing coverage and geometry measurements, with no fit ranking."""
+    rows=[]
+    measure=lambda value:'—' if value is None or (isinstance(value,float) and pd.isna(value)) else _value(value)
+    for site in summary.get('sites',[]):
+        label=f"{site.get('human_aa') or '?'}{site['human_site']}"
+        for source,title in SOURCE_NAMES.items():
+            fits={fit['window']:fit for fit in site.get('local_methods',{}).get(source,[]) if 'window' in fit}
+            for window in windows:
+                fit=fits.get(window)
+                if fit is None:continue
+                history=(fit.get('history') or [{}])[-1]
+                flank=lambda side:fit.get('retained_flank_'+side) if fit.get('retained_flank_'+side) is not None else history.get(side)
+                retention=fit.get('retention_fraction')
+                rows.append({'Site':label,'Method':title,'Window':f'±{window}',
+                             'Residues':measure(fit.get('retained_residues')),
+                             'Left':measure(flank('left')),'Right':measure(flank('right')),
+                             'Retention %':measure(100*retention if retention is not None else None),
+                             'RMSD (Å)':measure(fit.get('final_rmsd_A')),
+                             'Held-out Cα (Å)':measure(fit.get('held_out_target_CA_distance_A'))})
+    return pd.DataFrame(rows,columns=['Site','Method','Window','Residues','Left','Right',
+                                      'Retention %','RMSD (Å)','Held-out Cα (Å)'])
+
+
+def display_correspondence_summary(summary):
+    _display_matrix('Residue correspondence',correspondence_matrix(summary))
+
+
+def display_local_review(summary,windows):
+    _display_matrix('Local fit validity',local_fit_matrix(summary,windows))
+    _display_matrix('Local fit measurements',local_fit_measurements(summary,windows))
+
+
+def display_figure_validation(root, paths):
+    """Show the existing figure checks compactly and save their full results."""
+    from IPython.display import display, Markdown
+    from PIL import Image
+    from src.visualization_outputs import current_bundle
+
+    root=Path(root).resolve()
+    record=(current_bundle(root) or {}).get('figures') or {}
+    expected=record.get('sha256',{})
+    details=[]
+    for name in paths:
+        path=Path(name).resolve()
+        relative=path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
+        checks={'In run':path.is_relative_to(root),'Present':path.is_file(),
+                'SHA-256':None,'File valid':None}
+        errors=[]
+        if not checks['In run']:errors.append('Path escapes the run directory.')
+        if not checks['Present']:errors.append('Figure file is missing.')
+        if checks['In run'] and checks['Present']:
+            if relative in expected:
+                checks['SHA-256']=hashlib.sha256(path.read_bytes()).hexdigest()==expected[relative]
+                if not checks['SHA-256']:errors.append('Recorded SHA-256 checksum differs.')
+            if path.suffix.lower()=='.png':
+                try:
+                    with Image.open(path) as image:image.verify()
+                    checks['File valid']=True
+                except Exception as exc:
+                    checks['File valid']=False;errors.append(f'PNG verification failed: {exc}')
+            elif path.suffix.lower()=='.pdf':
+                checks['File valid']=path.stat().st_size>=100
+                if not checks['File valid']:errors.append('PDF is smaller than 100 bytes.')
+        details.append(dict(figure=relative,checks=checks,overall=not errors,errors=errors))
+    destination=root/'analysis/figure_validation.json'
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    destination.write_text(json.dumps(details,indent=2),encoding='utf-8')
+    icon=lambda value:'✅' if value is True else '❌' if value is False else '—'
+    columns=('In run','Present','SHA-256','File valid')
+    matrix=pd.DataFrame([{'Figure':Path(row['figure']).name,
+                          **{column:icon(row['checks'][column]) for column in columns},
+                          'Overall':icon(row['overall'])} for row in details])
+    display(matrix.style.hide(axis='index').set_properties(**{'text-align':'center'})
+            .map(lambda value:'color: #888' if value=='—' else ''))
+    for row in details:
+        if row['errors']:
+            display(Markdown(f"**{row['figure']}**: "+'; '.join(row['errors'])))
+    return details
 
 def alignment_description(identifier):
     if identifier=='global':return 'Global structural superposition'

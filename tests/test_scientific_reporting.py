@@ -86,3 +86,64 @@ def test_sequence_fit_failure_does_not_hide_other_sources():
     assert evidence['Sequence-derived valid windows']=='0'
     assert evidence['TM-align-derived valid windows']=='1'
     assert 'Insufficient coverage' in summary_markdown({'sites':[s]})
+
+
+def test_figure_validation_matrix_keeps_details_and_only_explains_failures(tmp_path,monkeypatch):
+    import hashlib
+    from PIL import Image
+    from IPython.display import Markdown
+    from src.scientific_reporting import display_figure_validation
+
+    figures=tmp_path/'figures';figures.mkdir()
+    png=figures/'overview.png';Image.new('RGB',(8,8),'green').save(png)
+    pdf=figures/'sequence.pdf';pdf.write_bytes(b'too small')
+    svg=figures/'sequence.svg';svg.write_text('<svg/>')
+    expected={f'figures/{p.name}':hashlib.sha256(p.read_bytes()).hexdigest() for p in (png,pdf,svg)}
+    monkeypatch.setattr('src.visualization_outputs.current_bundle',
+                        lambda root:{'figures':{'sha256':expected}})
+    shown=[];monkeypatch.setattr('IPython.display.display',shown.append)
+    rows=display_figure_validation(tmp_path,[str(png),str(pdf),str(svg)])
+    assert [r['overall'] for r in rows]==[True,False,True]
+    assert rows[2]['checks']['File valid'] is None
+    assert rows[1]['errors']==['PDF is smaller than 100 bytes.']
+    assert json.loads((tmp_path/'analysis/figure_validation.json').read_text())==rows
+    assert '✅' in shown[0]._repr_html_() and '❌' in shown[0]._repr_html_() and '—' in shown[0]._repr_html_()
+    assert len(shown)==2 and isinstance(shown[1],Markdown) and 'sequence.pdf' in shown[1].data
+
+
+def test_compact_scientific_matrices_preserve_missing_and_rejected_evidence(tmp_path,capsys):
+    from src.scientific_reporting import correspondence_matrix,local_fit_matrix,local_fit_measurements
+
+    first=site(10,12);first.update(independent_model_site=12,sequence_and_structure_agree=True)
+    first['local_methods']['sequence'][0].update(valid=False,rejection_reason='Existing fit rejection',
+        retained_residues=5,retention_fraction=.5,final_rmsd_A=1.25,held_out_target_CA_distance_A=.8)
+    first['local_methods']['tm_align'][0].update(valid=True,retained_residues=8,
+        retention_fraction=.8,final_rmsd_A=2.0,held_out_target_CA_distance_A=.3)
+    second=site(20,None);second.update(sensitivity_settings=18,sensitivity_exact_support=0,
+        independent_model_site=None,sequence_and_structure_agree=False)
+    second['local_methods']['sequence'][0].update(valid=False,retained_residues=None,
+        retention_fraction=None,final_rmsd_A=None,held_out_target_CA_distance_A=None)
+    third=site(30,31);third.update(sensitivity_exact_support=17,independent_model_site=32,
+        sequence_and_structure_agree=False)
+    summary={'sites':[first,second,third]};before=json.dumps(summary,sort_keys=True)
+    correspondence=correspondence_matrix(summary)
+    assert len(correspondence)==3
+    assert correspondence.loc[0,'Seq exact']=='✅ 18/18'
+    assert correspondence.loc[1,'Seq exact']=='—' and correspondence.loc[1,'Independent']=='—'
+    assert correspondence.loc[1,'Local fit']=='—'
+    assert correspondence.loc[2,'Seq exact']=='❌ 17/18'
+    assert correspondence.loc[2,'Independent']=='❌'
+    validity=local_fit_matrix(summary,[5,10])
+    assert len(validity)==9 and list(validity.columns)==['Site','Method','±5','±10']
+    assert validity.loc[0,'±5']=='❌' and validity.loc[1,'±5']=='✅'
+    assert validity.loc[3,'±5']=='—' and validity.loc[0,'±10']=='—'
+    measures=local_fit_measurements(summary,[5])
+    assert len(measures)==9
+    assert measures.loc[0,'Residues']=='5' and measures.loc[0,'Retention %']=='50.000'
+    assert measures.loc[0,'RMSD (Å)']=='1.250' and measures.loc[0,'Held-out Cα (Å)']=='0.800'
+    assert measures.loc[1,'RMSD (Å)']=='2.000'  # No ranking by RMSD.
+    assert measures.loc[3,'RMSD (Å)']=='—'
+    (tmp_path/'analysis').mkdir();(tmp_path/'analysis/summary.json').write_text(json.dumps(summary))
+    assert review_science(tmp_path,display_report=False)==summary
+    assert 'Local evidence:' not in capsys.readouterr().out
+    assert json.dumps(summary,sort_keys=True)==before
