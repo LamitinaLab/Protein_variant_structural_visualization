@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 from scipy.spatial.distance import pdist
 from src.structure_utils import load_protein,rmsd,write_json
+from src.preservation import recorded_relative_path
 
 OUTPUT=Path('output/analysis/presentation_v2')
 SOURCE=Path('output/analysis/equivalence_v2')
@@ -17,12 +18,12 @@ def preserve_results():
     if not path.exists():
         originals=[p for p in Path('output').rglob('*') if p.is_file() and OUTPUT not in p.parents]
         originals+=list(Path('structures').glob('*'))
-        write_json(path,{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in originals if p.is_file()})
+        write_json(path,{p.as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in originals if p.is_file()})
 
 
 def verify_results_preserved():
     manifest=json.loads((OUTPUT/'preserved_results.json').read_text())
-    failures=[p for p,sha in manifest.items() if not Path(p).exists() or hashlib.sha256(Path(p).read_bytes()).hexdigest()!=sha]
+    failures=[p for p,sha in manifest.items() if not recorded_relative_path(p).exists() or hashlib.sha256(recorded_relative_path(p).read_bytes()).hexdigest()!=sha]
     if failures:raise AssertionError('Prior results changed: '+str(failures))
     return len(manifest)
 

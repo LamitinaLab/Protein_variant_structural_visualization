@@ -173,7 +173,7 @@ def save_previous_manifest():
     if not path.exists():
         paths=[p for root in ('output','structures') for p in Path(root).rglob('*') if p.is_file() and RECORD not in p.parents]
         paths+=[Path(p) for p in ('protein_variant_visualization.ipynb','README.md','requirements.txt')]
-        write_json(path,{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths})
+        write_json(path,{p.as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in paths})
 
 
 def check_previous_manifest():

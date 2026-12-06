@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from src.final_view_options import camera_matrix,preservation_check,RECORD
+from src.final_view_options import camera_matrix,preservation_check,recorded_relative_path,RECORD
 
 
 def test_camera_grid_covers_azimuth_and_elevation_with_proper_views():
@@ -26,7 +26,7 @@ def test_four_candidates_share_geometry_and_keep_labels_off_residues():
         assert row['residue_opacity']==1
         assert all(label['highlight_overlap_pixels']==0 for label in row['labels'])
         assert all(label['leader_length_pixels']<350 for label in row['labels'])
-        with Image.open(row['path']) as image:assert image.size==(1920,1080)
+        with Image.open(recorded_relative_path(row['path'])) as image:assert image.size==(1920,1080)
 
 
 def test_saved_local_transform_and_all_old_outputs_preserved():

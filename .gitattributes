@@ -1,0 +1,4 @@
+# These regression inputs were hashed with CRLF endings before fixture migration.
+tests/fixtures/pnpt1/analysis/transforms/*.json text eol=crlf
+tests/fixtures/output/analysis/equivalence_v2/transforms/*.json text eol=crlf
+tests/fixtures/structures/*_uniprot.json text eol=crlf

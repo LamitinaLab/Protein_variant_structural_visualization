@@ -16,6 +16,7 @@ from src.simple_presentation import SimpleConfig,SimpleScene,load_local_scene_da
 from src.refined_animation import reusable_geometry
 from src.rendering import unit,font
 from src.structure_utils import write_json
+from src.preservation import recorded_relative_path
 
 RECORD=Path('output/analysis/final_view_options')
 PREVIEWS=Path('output/previews')
@@ -43,7 +44,7 @@ def snapshot():
     if path.exists():return
     files=[p for root in ('output','structures') for p in Path(root).rglob('*') if p.is_file() and RECORD not in p.parents]
     files += [Path(p) for p in ('protein_variant_visualization.ipynb','simplified_pnpt1_presentation.ipynb','README.md','requirements.txt')]
-    write_json(path,{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in files})
+    write_json(path,{p.as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files})
 
 
 def preservation_check():
@@ -253,7 +254,7 @@ def generate_options():
             score,mask=renderer.visibility()
             path=PREVIEWS/f'final_view_scan_{index:02d}.png'
             labels=renderer.save(q,'A',path,f'View {index:02d} | Azimuth {az:g}° | Elevation {el:g}°',mask)
-            rows.append(dict(view=index,azimuth=az,elevation=el,**score,labels=labels,matrix=q.tolist(),path=str(path)))
+            rows.append(dict(view=index,azimuth=az,elevation=el,**score,labels=labels,matrix=q.tolist(),path=path.as_posix()))
             scan_paths.append(path)
         # Lexicographic ranking makes both CA spheres' visibility the primary
         # criterion, followed by complete residue visibility, then CA projection.
@@ -266,7 +267,7 @@ def generate_options():
             ('C','C | Thin backbone tubes','final_view_C_backbone_tubes.png'),
             ('D','D | Minimal local backbone context','final_view_D_minimal_context.png')]:
             path=PREVIEWS/name;labels=renderer.save(q,mode,path,title,mask)
-            candidates.append(dict(candidate=mode,path=str(path),labels=labels,
+            candidates.append(dict(candidate=mode,path=path.as_posix(),labels=labels,
                 camera_view_matrix=q.tolist(),parallel_scale=renderer.scale,
                 residue_opacity=1.,context_opacity={'A':1.,'B':.30,'C':.35,'D':.35}[mode]))
         sheet=Image.new('RGB',(2400,1700),renderer.cfg.background);draw=ImageDraw.Draw(sheet)
@@ -280,7 +281,7 @@ def generate_options():
         sheet.save(PREVIEWS/'final_view_camera_contact_sheet.png')
         comparison=Image.new('RGB',(1920,1080),renderer.cfg.background)
         for i,option in enumerate(candidates):
-            comparison.paste(Image.open(option['path']).resize((960,540)),((i%2)*960,(i//2)*540))
+            comparison.paste(Image.open(recorded_relative_path(option['path'])).resize((960,540)),((i%2)*960,(i//2)*540))
         comparison.save(PREVIEWS/'final_view_ABCD_comparison.png')
         pd.DataFrame([{k:v for k,v in r.items() if k not in ('labels','matrix')} for r in rows]).to_csv(RECORD/'camera_visibility.csv',index=False)
         write_json(RECORD/'camera_views.json',rows)

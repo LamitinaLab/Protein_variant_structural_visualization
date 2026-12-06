@@ -3,12 +3,17 @@ from pathlib import Path
 import hashlib,json,zipfile
 
 
+def recorded_relative_path(value):
+    """Read relative paths recorded on either Windows or POSIX."""
+    return Path(str(value).replace('\\', '/'))
+
+
 def verify_manifest(original):
     ledger_path=Path('maintenance/refactor_changes.json')
     ledger=json.loads(ledger_path.read_text()) if ledger_path.exists() else {}
     failures=[]
     for name,expected in original.items():
-        p=Path(name)
+        p=recorded_relative_path(name)
         if p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest()==expected:continue
         entry=ledger.get(name)
         if entry and p.is_file() and p.parent==Path('.') and (p.suffix=='.ipynb' or p.name in ('README.md','.gitignore','requirements.txt','pytest.ini')):

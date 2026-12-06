@@ -61,12 +61,13 @@ def preserve_manifest(cfg):
     if not path.exists():
         originals=list(Path('output/previews').glob('*.png'))+list(Path('output/movies').glob('*.mp4'))
         originals+=list(Path('structures').glob('*'))
-        write_json(path,{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in originals if p.is_file()})
+        write_json(path,{p.as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in originals if p.is_file()})
 
 
 def verify_preserved(cfg):
     manifest=json.loads((Path(cfg.outdir)/'preserved_originals.json').read_text())
-    changed=[p for p,digest in manifest.items() if hashlib.sha256(Path(p).read_bytes()).hexdigest()!=digest]
+    from src.preservation import recorded_relative_path
+    changed=[p for p,digest in manifest.items() if hashlib.sha256(recorded_relative_path(p).read_bytes()).hexdigest()!=digest]
     if changed: raise AssertionError(f'Original artifact changed: {changed}')
     return len(manifest)
 

@@ -1,5 +1,5 @@
 """One-time migration of minimum cached inputs used by regression tests."""
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import json,shutil,hashlib
 
 root=Path(__file__).resolve().parents[1];target=root/'tests/fixtures'
@@ -21,7 +21,7 @@ paths += ['output/analysis/presentation_v2/preview_frame_measurements.csv',
 paths += [p.relative_to(root).as_posix() for p in (root/'pnpt1/structures').glob('*') if p.is_file()]
 paths += [p.relative_to(root).as_posix() for p in (root/'pnpt1/analysis/transforms').glob('*.json')]
 views=json.loads((root/'output/analysis/final_view_options/candidate_views.json').read_text())
-paths += [r['path'].replace('\\','/') for r in views]
+paths += [PureWindowsPath(r['path']).as_posix() for r in views]
 for name in sorted(set(paths)):
     source=root/name;dest=target/name;dest.parent.mkdir(parents=True,exist_ok=True)
     shutil.copy2(source,dest)
