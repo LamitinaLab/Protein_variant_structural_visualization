@@ -156,7 +156,7 @@ class PresentationScene:
         correction_angle,self.final_view=min(choices,key=lambda item:item[0])
         self.view_correction=Slerp([0,1],Rotation.from_matrix(np.array([np.eye(3),self.final_view@nominal.T])))
         self.history=[]
-        p.show(auto_close=False,interactive=False)
+        p.render()
         self.backend=dict(window=p.render_window.GetClassName(),capabilities=p.render_window.ReportCapabilities().split('OpenGL extensions:')[0].strip(),
                           off_screen=True,antialiasing='MSAA 4x',view_correction_degrees=float(np.rad2deg(correction_angle)),
                           view_correction_timing='Shared camera-equivalent rotation during global localization; complete before local interpolation')

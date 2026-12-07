@@ -115,7 +115,7 @@ class FinalViewRenderer:
             residue=p['residues'][site]
             atom_world=np.array([(matrix@np.r_[a.coord,1])[:3] for a in residue if a.element!='H'])
             self.provenance.append(dict(species_index=i,atoms=atom_world.tolist()))
-        self.p.show(auto_close=False,interactive=False)
+        self.p.render()
         self.mode='A';self.set_mode('A')
 
     def set_mode(self,mode):

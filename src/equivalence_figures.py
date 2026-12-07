@@ -122,7 +122,7 @@ class LocalComparison:
             p.add_mesh(cam,color=color,smooth_shading=True,ambient=.45,specular=.45).user_matrix=matrices[i]
         direction,up=self.views[view]
         p.camera.position=direction*150;p.camera.focal_point=(0,0,0);p.camera.up=up;p.camera.parallel_scale=self.scale
-        p.show(auto_close=False,interactive=False);p.reset_camera_clipping_range();p.render()
+        p.render();p.reset_camera_clipping_range();p.render()
         image=Image.fromarray(p.screenshot(return_img=True)[:,:,:3]);draw=ImageDraw.Draw(image)
         draw.rectangle((0,0,1920,173),fill='#101820');draw.rectangle((0,940,1920,1080),fill='#101820')
         names={'global_sequence_refined':'Original global alignment','global_TM_align':'Independent global TM-align',

@@ -145,7 +145,10 @@ class MultiSiteScene:
         aspect=self.resolution[0]/(self.resolution[1]*.70)
         self.overview_scale=max(np.ptp(oriented[:,1])*.60,(self.separation+2*np.max(np.linalg.norm(oriented,axis=1)))/aspect*.56)/1.10
         self.close_scale=11.0
-        p.show(auto_close=False,interactive=False)
+        # Do not route an off-screen scene through PyVista's notebook backend.
+        # If Section 5b selected Trame, ``show`` can leak that backend here
+        # and emit an empty viewer even though this scene is static.
+        p.render()
 
     def close(self):self.plotter.close()
 

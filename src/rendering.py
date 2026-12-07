@@ -195,7 +195,7 @@ class MolecularScene:
         effective_aspect=self.resolution[0]/(self.resolution[1]*0.63)
         self.scale=max(np.ptp(centered[:,1])*0.56,
                        (self.separation+2*self.radius)/effective_aspect*0.55)
-        self.plotter.show(auto_close=False,interactive=False)
+        self.plotter.render()
         self.backend={'window':self.plotter.render_window.GetClassName(),
                       'capabilities':self.plotter.render_window.ReportCapabilities().split('OpenGL extensions:')[0].strip(),
                       'off_screen':off_screen,'antialiasing':'MSAA 4x','depth_peeling':True,
