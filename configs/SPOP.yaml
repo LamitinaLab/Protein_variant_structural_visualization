@@ -1,0 +1,59 @@
+# Copy this file, choose two verified UniProt accessions, and list independent variants.
+# One-letter missense (N299S) and single-residue deletion (V642del) are supported.
+human:
+  gene: SPOP
+  uniprot: O43791
+
+model:
+  species: Caenorhabditis elegans
+  gene: spop-1
+  uniprot: P34568
+  display_name: C. elegans
+
+variants:
+  - T25A
+  - G75R
+  - Y83C
+  - R121Q
+  - G132V
+  - R138C
+  - D144N
+
+numbering: precursor
+
+project:
+  run_id: SPOP
+
+sites:
+  G75:
+    domains: &math_domain
+      human: [31, 161]
+      model: [95, 225]
+
+  Y83:
+    domains: *math_domain
+
+  R121:
+    domains: *math_domain
+
+  G132:
+    domains: *math_domain
+
+  R138:
+    domains: *math_domain
+
+  D144:
+    domains: *math_domain
+
+# Optional site-specific settings, keyed by the reference residue in `variants`:
+# sites:
+#   N299:
+#     model_residue: 296
+#     model_reference: N
+#     model_variants: [N296S]
+#     domains: {human: [30, 320], model: [39, 304]}
+#     historical_aliases: [N355S]
+# For mature numbering, use numbering: mature and give precursor_residue
+# for EACH site. A verified reference sequence is required to reconcile numbering.
+# visualization: {mode: sequential, sites: all, alignment: global}
+# experimental_pdbs: [3EXE]
