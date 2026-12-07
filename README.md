@@ -50,6 +50,31 @@ Section 4b must record an exact `local:SOURCE:WINDOW` approval for every selecte
 site. The visualization record freezes each fit identifier and transform checksum;
 single-site and simultaneous options retain their existing behavior.
 
+Section 5b also provides an optional interactive viewer. It consumes the saved
+structures, correspondence records, approvals, and transform matrices without
+rerunning analysis or generating a movie. Set `LAUNCH_INTERACTIVE_VIEWER=True`
+in the notebook viewer cell, choose `VIEWER_SITES`, `VIEWER_ALIGNMENT`, and
+`VIEWER_BACKEND`, then use the returned `interactive_viewer` object for site,
+alignment, visibility, opacity, label, full/close-up, reset-camera, and PNG
+screenshot controls. `approved_local` keeps a separate saved rigid transform per
+site; it never combines independent local fits into one superposition.
+The notebook displays an ipywidgets panel beside the viewer with visibility,
+opacity, site, permitted-alignment, labels, view, camera-reset, and screenshot
+controls. A single site may use its approved local fit interactively; movie mode
+restrictions remain unchanged.
+
+The base environment includes PyVista. For embedded VS Code/Jupyter rendering,
+install its optional Trame extras in the project environment:
+
+```bash
+python -m pip install "pyvista[jupyter]"
+```
+
+If the embedded backend is unavailable, set `VIEWER_BACKEND='native'` to open a
+regular PyVista window. Close the viewer with `interactive_viewer.close()` when
+finished. The viewer is exploratory and does not change scientific approvals or
+archived results.
+
 Section 5 reuses outputs by default. Explicit `regenerate_figures=True` or
 `regenerate_preview=True` creates numbered `__r002`, `__r003`, … outputs and
 preserves previous files and validation records. `analysis/visualization_outputs.json`

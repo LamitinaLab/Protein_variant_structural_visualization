@@ -57,6 +57,36 @@ the highlighted wild-type residues, and returns to global context between sites.
 Its filenames identify the mode and selected sites; saved provenance records the
 exact fit IDs and transform checksums. Existing visualizations remain preserved.
 
+### Optional interactive viewer
+
+After Section 5a, the optional Section 5b viewer cell can explore saved results
+without rerunning analysis or creating a movie. Set `LAUNCH_INTERACTIVE_VIEWER`
+to `True`, then choose `VIEWER_SITES`, `VIEWER_ALIGNMENT`, and
+`VIEWER_BACKEND='auto'`, `'trame'`, or `'native'`. The viewer supports free
+rotation, zoom and pan, human/model visibility and opacity, labels, full-protein
+and close-up views, saved-fit switching, camera reset, and PNG screenshots. The
+notebook control panel exposes these actions without additional Python cells and
+lists only transformations permitted by the saved approvals.
+
+Use `VIEWER_ALIGNMENT='approved_local'` only after each selected site has an
+explicit Section 4b local-fit approval. Each site receives its own saved
+transformation applied to the original model coordinates; independently fitted
+local views are not merged into one rigid superposition. A single-site interactive
+viewer may use its approved local fit; movie mode still requires sequential mode.
+Glycine is highlighted
+using its real backbone atoms because it has no heavy side chain.
+
+The standard requirements already include PyVista. For an embedded notebook view,
+install the optional backend once in the active environment:
+
+```bash
+python -m pip install "pyvista[jupyter]"
+```
+
+If Trame is unavailable or unreliable in VS Code, use `VIEWER_BACKEND='native'`
+for a PyVista window. Close it with `interactive_viewer.close()` before rerunning
+the cell.
+
 The optional `animation: {movie_type: detailed}` uses the existing methodology movie renderer for one selected site. Multiple-site movies use the simplified presentation renderer.
 
 ## Resume and preservation
