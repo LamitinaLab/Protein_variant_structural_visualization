@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import pyvista as pv
 from PIL import Image, ImageDraw
-from scipy.spatial.transform import Rotation
+from scipy.spatial.transform import Rotation, Slerp
 
 from src.animation import smooth, validate_movie
 from src.config import Config
@@ -23,6 +23,24 @@ def _site_reports(root):
     summary=json.loads((Path(root)/'analysis/summary.json').read_text(encoding='utf-8'))
     if 'sites' not in summary:raise ValueError('Multisite visualization requires per-site analysis output.')
     return {r['human_site']:r for r in summary['sites']}
+
+
+def approved_local_fits(root,selected,reports=None):
+    """Resolve exact per-site approvals and frozen transform checksums."""
+    root=Path(root);reports=reports or _site_reports(root)
+    decisions=json.loads((root/'decisions.json').read_text(encoding='utf-8'))
+    from src.evidence import load_transform,transform_path
+    result={}
+    for n in selected:
+        if not decisions.get('site_correspondence_approvals',{}).get(str(n)):
+            raise PermissionError(f'Approve positional correspondence for site {n} before rendering.')
+        identifier=decisions.get('structural_fit_approvals',{}).get(str(n))
+        if not identifier or not identifier.startswith('local:'):
+            raise PermissionError(f'Site {n} needs an explicitly approved local source and window.')
+        load_transform(root,reports[n],identifier)
+        path=transform_path(root,reports[n],identifier)
+        result[str(n)]=dict(identifier=identifier,sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    return result
 
 
 def select_sites(config,root,selected='all',mode='auto',alignment='auto'):
@@ -40,10 +58,14 @@ def select_sites(config,root,selected='all',mode='auto',alignment='auto'):
     if mode=='single' and len(selected)!=1:raise ValueError('Single mode requires exactly one selected site.')
     if mode!='single' and len(selected)<2:raise ValueError(f'{mode} mode requires two or more selected sites.')
     alignment='global' if alignment=='auto' else alignment
-    from src.evidence import load_transform
-    for n in selected:load_transform(root,reports[n],alignment)
+    if alignment=='approved_local':
+        if mode!='sequential':raise ValueError('approved_local requires sequential mode.')
+        approved_local_fits(root,selected,reports)
+    else:
+        from src.evidence import load_transform
+        for n in selected:load_transform(root,reports[n],alignment)
     if mode=='simultaneous' and alignment!='global':raise ValueError('Simultaneous views require one shared global transformation.')
-    if mode!='single' and alignment not in ('global','local'):
+    if mode!='single' and alignment not in ('global','local','approved_local'):
         raise ValueError('Explicit source/window and domain transformations require a single-site view.')
     if mode=='sequential' and alignment=='local':
         site_settings=config.get('visualization',{}).get('site_alignments',{})
@@ -54,7 +76,8 @@ def select_sites(config,root,selected='all',mode='auto',alignment='auto'):
     return selected,mode,alignment
 
 
-def movie_duration(mode,count):
+def movie_duration(mode,count,alignment='global'):
+    if mode=='sequential' and alignment=='approved_local':return 22.0+11.0*(count-1)
     return 22.0+(7.0*(count-1) if mode=='sequential' else 0.0)
 
 
@@ -62,29 +85,55 @@ class MultiSiteScene:
     """Two wild-type monomer meshes, with one saved rigid fit per labeled view."""
     def __init__(self,config,root,selected,mode,alignment,resolution):
         self.config=config;self.root=Path(root);self.selected=selected;self.mode=mode;self.alignment=alignment
+        self.approved_local=mode=='sequential' and alignment=='approved_local'
         self.resolution=tuple(resolution);self.reports=_site_reports(root)
         from src.presentation_movie import presentation_labels
         self.site_labels={n:presentation_labels(config,self.reports[n]) for n in selected}
         self.proteins=load_inputs(config,root,fetch=False)
         self.global_fit=np.asarray(json.loads((self.root/'analysis/global_transform.json').read_text())['matrix'],float)
         from src.evidence import load_transform
-        self.local_fits=({n:np.asarray(load_transform(root,self.reports[n],alignment)['matrix'],float) for n in selected}
-                         if alignment!='global' else {})
+        self.fit_records=approved_local_fits(root,selected,self.reports) if self.approved_local else {}
+        self.local_fits=({n:np.asarray(load_transform(root,self.reports[n],
+            self.fit_records[str(n)]['identifier'] if self.approved_local else alignment)['matrix'],float)
+            for n in selected} if alignment!='global' else {})
+        self.fit_slerp=({n:Slerp([0,1],Rotation.from_matrix(np.stack(
+            [self.global_fit[:3,:3],self.local_fits[n][:3,:3]]))) for n in selected}
+            if self.approved_local else {})
         r=config['rendering'];self.colors=r['protein_colors'];self.highlights=r['highlight_colors'];self.background=r['background']
         cfg=Config(helix_width=r['helix_width'],strand_width=r['strand_width'])
         self.plotter=pv.Plotter(off_screen=True,window_size=self.resolution,lighting='three lights')
         p=self.plotter;p.set_background(self.background);p.enable_parallel_projection();p.enable_anti_aliasing('msaa',multi_samples=4)
         p.renderer.SetViewport(0,.13,1,.83)
-        self.cartoons=[];self.atom_actors={}
+        self.cartoons=[];self.atom_actors={};self.local_context={}
         for side,protein in enumerate(self.proteins):
-            self.cartoons.append(p.add_mesh(cartoon(protein,cfg)[0],color=self.colors[side],opacity=.9,
+            ribbon=cartoon(protein,cfg)[0]
+            self.cartoons.append(p.add_mesh(ribbon,color=self.colors[side],opacity=.9,
                 smooth_shading=True,ambient=.38,specular=.25))
+            if self.approved_local:
+                for n in selected:
+                    position=n if side==0 else self.reports[n]['model_site']
+                    distance=np.linalg.norm(ribbon.points-protein['ca'][position-1],axis=1)
+                    fade=np.clip((18-distance)/10,0,1)
+                    fade=fade*fade*(3-2*fade)
+                    context=ribbon.copy(deep=True)
+                    rgba=np.empty((context.n_points,4),dtype=np.uint8)
+                    rgba[:,:3]=pv.Color(self.colors[side]).int_rgb
+                    rgba[:,3]=np.rint(255*fade).astype(np.uint8)
+                    context['rgba']=rgba
+                    actor=p.add_mesh(context,scalars='rgba',rgb=True,opacity=.45,
+                                     smooth_shading=True,ambient=.38,specular=.25)
+                    actor.visibility=False;self.local_context[(side,n)]=actor
             for n in selected:
                 report=self.reports[n];position=n if side==0 else report['model_site']
+                contrast=1.28 if self.approved_local else 1.
                 atoms,ca=atom_mesh(protein['residues'][position-1],type('AtomConfig',(),
-                    {'atom_radius':r['atom_radius'],'ca_radius':r['ca_radius'],'stick_radius':r['stick_radius']})())
+                    {'atom_radius':r['atom_radius']*(1.06 if self.approved_local else 1.),
+                     'ca_radius':r['ca_radius']*(1.1 if self.approved_local else 1.),
+                     'stick_radius':r['stick_radius']*contrast})())
                 self.atom_actors[(side,n)]=[p.add_mesh(atoms,color=self.highlights[side],smooth_shading=True,
-                    ambient=.45,specular=.4),p.add_mesh(ca,color=self.highlights[side],smooth_shading=True,ambient=.45)]
+                    ambient=.7 if self.approved_local else .45,specular=.5 if self.approved_local else .4),
+                    p.add_mesh(ca,color=self.highlights[side],smooth_shading=True,
+                               ambient=.75 if self.approved_local else .45)]
         h,w=self.proteins;g=self.global_fit
         all_ca=np.vstack([h['ca'],w['ca']@g[:3,:3].T+g[:3,3]])
         self.center=(all_ca.min(0)+all_ca.max(0))/2
@@ -105,7 +154,53 @@ class MultiSiteScene:
         a=h['ca'][n-1];b=(fit@np.r_[w['ca'][r['model_site']-1],1])[:3]
         return (a+b)/2
 
+    def _approved_fit(self,n,u):
+        fit=np.eye(4)
+        fit[:3,:3]=self.fit_slerp[n]([u]).as_matrix()[0]
+        fit[:3,3]=(1-u)*self.global_fit[:3,3]+u*self.local_fits[n][:3,3]
+        return fit
+
+    def _approved_state(self,t):
+        rotation=Rotation.from_rotvec(
+            [0,np.deg2rad(min(t,17)*12),0]).as_matrix()@self.basis
+        if t<13:
+            return dict(focus=self.center,scale=self.overview_scale,visible=self.selected,
+                        opacity=smooth((t-9)/2),spread=1-smooth((t-5)/4),
+                        rotation=rotation,current=None,fit=self.global_fit,mix=0.,stage='global')
+        context_scale=max(self.close_scale,self.overview_scale*.8)
+        def state(n,fit,mix,stage,focus,scale,visible=None):
+            return dict(focus=focus,scale=scale,visible=[n] if visible is None else visible,
+                        opacity=1.,spread=0.,rotation=rotation,current=n,fit=fit,mix=mix,stage=stage)
+        cursor=13.
+        for index,n in enumerate(self.selected):
+            final=index==len(self.selected)-1
+            enter=4. if index==0 else 2.
+            if t<cursor+enter:
+                u=smooth((t-cursor)/enter);fit=self._approved_fit(n,u)
+                focus=((1-u)*self.center+u*self._target(n,fit) if index==0 else self._target(n,fit))
+                scale=(1-u)*(self.overview_scale if index==0 else context_scale)+u*self.close_scale
+                return state(n,fit,u,'entering',focus,scale)
+            cursor+=enter
+            hold=5. if final else 4.
+            if t<cursor+hold or final:
+                fit=self.local_fits[n]
+                return state(n,fit,1.,'local',self._target(n,fit),self.close_scale)
+            cursor+=hold
+            if t<cursor+2:
+                u=smooth((t-cursor)/2);mix=1-u;fit=self._approved_fit(n,mix)
+                scale=(1-u)*self.close_scale+u*context_scale
+                return state(n,fit,mix,'returning',self._target(n,fit),scale)
+            cursor+=2
+            next_site=self.selected[index+1]
+            if t<cursor+3:
+                u=smooth((t-cursor)/3)
+                focus=(1-u)*self._target(n,self.global_fit)+u*self._target(next_site,self.global_fit)
+                return state(next_site,self.global_fit,0.,'global',focus,context_scale,[n,next_site])
+            cursor+=3
+        raise RuntimeError('Approved-local timeline exceeded its expected duration.')
+
     def _state(self,t):
+        if self.approved_local:return self._approved_state(t)
         count=len(self.selected)
         if self.mode=='single':count=1
         if t<13:
@@ -133,6 +228,45 @@ class MultiSiteScene:
         rotation=Rotation.from_rotvec([0,np.deg2rad(min(t,17)*12),0]).as_matrix()@self.basis
         return dict(focus=focus,scale=scale,visible=visible,opacity=opacity,spread=spread,rotation=rotation,current=current)
 
+    def _approved_labels(self,draw,state):
+        n=state['current'];width,height=self.resolution
+        font_size=max(10,round(42*height/1080));face=font(font_size)
+        anchors=[]
+        for side,protein in enumerate(self.proteins):
+            position=n if side==0 else self.reports[n]['model_site']
+            matrix=np.asarray(self.cartoons[side].user_matrix)
+            point=(matrix@np.r_[protein['ca'][position-1],1])[:3]
+            renderer=self.plotter.renderer;renderer.SetWorldPoint(*point,1);renderer.WorldToDisplay()
+            x,y,_=renderer.GetDisplayPoint();anchors.append((x,height-y))
+        occupied=[]
+        for side,text_value in enumerate(self.site_labels[n]['residue_labels']):
+            anchor=np.asarray(anchors[side]);bounds=draw.textbbox((0,0),text_value,font=face)
+            box_width=bounds[2]-bounds[0]+16;box_height=bounds[3]-bounds[1]+12
+            candidates=[]
+            direction=-1 if side==0 else 1
+            for distance in (85,125,175,230):
+                for dy in (-80,-40,0,40,80):
+                    x=int(anchor[0]+direction*distance*height/1080-(box_width if direction<0 else 0))
+                    y=int(anchor[1]+dy*height/1080-box_height/2)
+                    box=(x,y,x+box_width,y+box_height)
+                    if x<8 or box[2]>width-8 or y<.19*height or box[3]>.84*height:continue
+                    if any(box[0]<other[2]+5 and box[2]>other[0]-5 and
+                           box[1]<other[3]+5 and box[3]>other[1]-5 for other in occupied):continue
+                    if any(box[0]-8<point[0]<box[2]+8 and box[1]-8<point[1]<box[3]+8 for point in anchors):continue
+                    edge=np.array([np.clip(anchor[0],box[0],box[2]),np.clip(anchor[1],box[1],box[3])])
+                    candidates.append((float(np.linalg.norm(anchor-edge)),box,edge))
+            if not candidates:
+                x=8 if side==0 else max(8,width-box_width-8)
+                y=int(.3*height if side==0 else .68*height)
+                box=(x,y,x+box_width,y+box_height)
+                edge=np.array([np.clip(anchor[0],box[0],box[2]),np.clip(anchor[1],box[1],box[3])])
+            else:_,box,edge=min(candidates,key=lambda item:item[0])
+            occupied.append(box);color=self.highlights[side]
+            draw.line([tuple(anchor),tuple(edge)],fill=color,width=max(1,round(2*height/1080)))
+            draw.rounded_rectangle(box,radius=max(2,round(6*height/1080)),fill=self.background)
+            draw.text((box[0]+8,box[1]+4),text_value,font=face,fill=color)
+        self.last_label_boxes=occupied
+
     def frame(self,t,force=None):
         state=self._state(t)
         if force=='overview':state.update(focus=self.center,scale=self.overview_scale,visible=self.selected,
@@ -140,11 +274,16 @@ class MultiSiteScene:
         elif isinstance(force,int):
             state.update(focus=self._target(force,self.global_fit),scale=self.close_scale,
                 visible=[force],opacity=1,spread=0,current=force)
-        fit=self.local_fits[self.selected[0]] if self.mode=='single' and self.alignment!='global' else self.global_fit
+        if self.approved_local:
+            if force=='overview':state.update(fit=self.global_fit,mix=0.,stage='global')
+            elif isinstance(force,int):state.update(fit=self.local_fits[force],mix=1.,stage='local',
+                                                    focus=self._target(force,self.local_fits[force]))
+            fit=state['fit']
+        else:fit=self.local_fits[self.selected[0]] if self.mode=='single' and self.alignment!='global' else self.global_fit
         local_transition=self.mode=='sequential' and t>=22 and (t-22)%7<2
         if self.alignment=='local' and state['current'] is not None and self.mode=='sequential' and not local_transition:
             fit=self.local_fits[state['current']]
-        if fit is not self.global_fit and state['current'] is not None:
+        if not self.approved_local and fit is not self.global_fit and state['current'] is not None:
             target=self._target(state['current'],fit)
             if self.mode=='single' and 13<=t<17:
                 u=smooth((t-13)/4);state['focus']=(1-u)*self.center+u*target
@@ -155,7 +294,14 @@ class MultiSiteScene:
             transform[:3,:3]=q@base[:3,:3]
             transform[:3,3]=q@(base[:3,3]-self.center)+np.array([(-.5 if side==0 else .5)*self.separation*spread,0,0])
             self.cartoons[side].user_matrix=transform
-            self.cartoons[side].prop.opacity=.9 if state['current'] is None else .30
+            self.cartoons[side].prop.opacity=(.9*(1-smooth(state['mix']/.65)) if self.approved_local else
+                (.9 if state['current'] is None else .30))
+            if self.approved_local:
+                for n in self.selected:
+                    actor=self.local_context[(side,n)]
+                    actor.user_matrix=transform
+                    actor.visibility=n==state['current'] and state['mix']>0
+                    actor.prop.opacity=.45*state['mix'] if n==state['current'] else 0
             for n in self.selected:
                 for actor in self.atom_actors[(side,n)]:
                     actor.user_matrix=transform;actor.visibility=n in state['visible'] and state['opacity']>0
@@ -177,7 +323,13 @@ class MultiSiteScene:
             draw.text((int(x*factor),int(y*factor)),value,font=font(max(10,size*factor)),fill=color)
         label(40,20,f'{self.config["human"]["gene"]} and {self.config["model"]["gene"]} structural comparison',44)
         from src.scientific_reporting import alignment_description
-        caption=alignment_description('global' if fit is self.global_fit else self.alignment)
+        if self.approved_local:
+            stage=state['stage'];current=state['current']
+            identifier=self.fit_records[str(current)]['identifier'] if current is not None else None
+            caption=(alignment_description('global') if stage=='global' else
+                     ('Approved '+alignment_description(identifier).lower() if stage=='local' else
+                      'Transitioning between global and approved local fits'))
+        else:caption=alignment_description('global' if fit is self.global_fit else self.alignment)
         label(40,78,caption,26,'#CAD4DF')
         if t<13 and force is None:
             progress=1-state['spread'];base=self.site_labels[self.selected[0]]
@@ -193,7 +345,9 @@ class MultiSiteScene:
                     label(40 if side==0 else 1080,945+36*index,line,28,base['protein_label_colors'][side])
         elif state['current'] is not None:
             n=state['current'];labels=self.site_labels[n]
-            for side,text_value in enumerate(labels['residue_labels']):
+            if self.approved_local:self._approved_labels(draw,state)
+            else:
+              for side,text_value in enumerate(labels['residue_labels']):
                 protein=self.proteins[side];position=n if side==0 else self.reports[n]['model_site']
                 matrix=np.asarray(self.cartoons[side].user_matrix)
                 point=(matrix@np.r_[protein['ca'][position-1],1])[:3]
@@ -206,7 +360,10 @@ class MultiSiteScene:
                 color=self.highlights[side]
                 draw.line([anchor,target],fill=color,width=max(1,round(2*factor)))
                 draw.text(target,text_value,font=face,fill=color)
-        if t>=movie_duration(self.mode,len(self.selected))-5 or force is not None:
+        if self.approved_local and state['current'] is not None:
+            n=state['current'];r=self.reports[n]
+            label(40,945,f"Highlighted wild-type residues: {r['human_aa']}{n} / {r['model_aa']}{r['model_site']}",35)
+        elif t>=movie_duration(self.mode,len(self.selected))-5 or force is not None:
             conclusion=(self.site_labels[state['current']]['final_annotation'] if state['current'] is not None else
                 ('Conserved residues at structurally corresponding positions' if all(
                     self.reports[n]['identity_conserved'] for n in self.selected) else
@@ -294,11 +451,15 @@ def render_multisite_movie(config,root,selected='all',mode='auto',alignment='aut
         from src.presentation_movie import render_presentation_movie
         return render_presentation_movie(config,root,selected[0],alignment,path,preview)
     a=config['animation'];resolution=tuple(a['preview_resolution'] if preview else a['resolution']);fps=a['preview_fps'] if preview else a['fps']
-    duration=movie_duration(mode,len(selected));scene=MultiSiteScene(config,root,selected,mode,alignment,resolution)
+    duration=movie_duration(mode,len(selected),alignment);scene=MultiSiteScene(config,root,selected,mode,alignment,resolution)
     try:
         with imageio.get_writer(path,format='FFMPEG',fps=fps,codec='libx264',pixelformat='yuv420p',macro_block_size=1,
             output_params=['-crf',str(20 if preview else a['crf']),'-movflags','+faststart','-an']) as writer:
-            for i in range(round(duration*fps)):writer.append_data(scene.frame(i/fps))
+            frames=range(round(duration*fps))
+            if alignment=='approved_local':
+                from tqdm.auto import tqdm
+                frames=tqdm(frames,desc='Sequential approved-local preview' if preview else 'Sequential approved-local movie',unit='frame')
+            for i in frames:writer.append_data(scene.frame(i/fps))
     finally:scene.close()
     result=validate_movie(path,resolution,fps,duration)
     if not preview and not config.get('_defer_registration'):register_outputs(config,root,[path],'approved_movies')

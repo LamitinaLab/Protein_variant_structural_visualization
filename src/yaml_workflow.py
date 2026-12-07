@@ -93,11 +93,14 @@ def choose_visualization(root,selected_sites='all',mode='auto',alignment='auto')
     path,decisions=_decisions(root)
     missing=[n for n in selected if not decisions.get('site_correspondence_approvals',{}).get(str(n))]
     if missing:raise PermissionError(f'Review and approve correspondences for sites {missing} in section 4 before rendering.')
-    if alignment!='global':
+    if alignment not in ('global','approved_local'):
         missing=[n for n in selected if decisions.get('structural_fit_approvals',{}).get(str(n))!=alignment]
         if missing:raise PermissionError(f'Explicitly approve the {alignment} transformation for sites {missing}.')
     previous=decisions.get('render_selection')
     choice=dict(selected_sites=selected,movie_mode=mode,alignment=alignment)
+    if alignment=='approved_local':
+        from src.multisite_visualization import approved_local_fits
+        choice['site_fits']=approved_local_fits(root,selected)
     if previous and previous!=choice and any((root/'movies').glob('*.mp4')):
         print('New visualization selection recorded. Existing movies retain their distinct filenames and are preserved.')
     history=decisions.setdefault('visualization_history',[])
@@ -113,7 +116,7 @@ def choose_visualization(root,selected_sites='all',mode='auto',alignment='auto')
         structural_fit_approvals=decisions.get('structural_fit_approvals',{}))
     resolved.write_text(yaml.safe_dump(snapshot,sort_keys=False,allow_unicode=True),encoding='utf-8')
     duration=(sum(config['animation']['detailed_phases']) if config['animation']['movie_type']=='detailed'
-        else movie_duration(mode,len(selected)))
+        else movie_duration(mode,len(selected),alignment))
     print('Visualization:',choice,'| duration:',duration,'seconds')
     return choice
 
@@ -197,10 +200,10 @@ def figures_and_preview(root,selected_sites='all',mode='auto',alignment='auto',m
     if make_preview:
         record=bundle.get('preview')
         path=root/record['paths'][0] if record else root/'movies'/movie_output_name(config,mode,selected,alignment,True)
-        a=config['animation'];duration=sum(a['detailed_phases']) if a['movie_type']=='detailed' else movie_duration(mode,len(selected))
+        a=config['animation'];duration=sum(a['detailed_phases']) if a['movie_type']=='detailed' else movie_duration(mode,len(selected),alignment)
         if path.exists() and not regenerate_preview:
             saved_animation=((record or {}).get('settings') or {}).get('animation',a)
-            saved_duration=sum(saved_animation['detailed_phases']) if saved_animation['movie_type']=='detailed' else movie_duration(mode,len(selected))
+            saved_duration=sum(saved_animation['detailed_phases']) if saved_animation['movie_type']=='detailed' else movie_duration(mode,len(selected),alignment)
             outputs['preview']=validate_movie(path,tuple(saved_animation['preview_resolution']),saved_animation['preview_fps'],saved_duration,write_metadata=False)
             warn_renderer(record,renderer)
         else:
@@ -247,7 +250,7 @@ def render_final(root,preview_review_approved=False):
     preview=root/'movies'/movie_output_name(config,mode,selected,alignment,True)
     if not preview.is_file():raise FileNotFoundError(f'Preview missing: {preview}')
     final=root/'movies'/movie_output_name(config,mode,selected,alignment,False)
-    a=config['animation'];duration=sum(a['detailed_phases']) if a['movie_type']=='detailed' else movie_duration(mode,len(selected))
+    a=config['animation'];duration=sum(a['detailed_phases']) if a['movie_type']=='detailed' else movie_duration(mode,len(selected),alignment)
     if final.exists():
         result=validate_movie(final,tuple(a['resolution']),a['fps'],duration,write_metadata=False)
     elif a['movie_type']=='detailed':
@@ -286,7 +289,7 @@ def _render_current_final(root,config,choice):
         raise PermissionError('Renderer changed since the current preview. Regenerate and review the preview before final rendering.')
     settings={**config,**(preview.get('settings') or {}),'_defer_registration':True}
     selected=choice['selected_sites'];mode=choice['movie_mode'];alignment=choice['alignment']
-    a=settings['animation'];duration=sum(a['detailed_phases']) if a['movie_type']=='detailed' else movie_duration(mode,len(selected))
+    a=settings['animation'];duration=sum(a['detailed_phases']) if a['movie_type']=='detailed' else movie_duration(mode,len(selected),alignment)
     if bundle.get('final'):
         final=root/bundle['final']['paths'][0]
         result=validate_movie(final,tuple(a['resolution']),a['fps'],duration,write_metadata=False)

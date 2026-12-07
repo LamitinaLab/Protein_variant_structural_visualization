@@ -44,6 +44,12 @@ lists valid visualization identifiers before selection. Audience labels describe
 the selected method in plain language. These presentation changes retain scientific
 methodology 3.0.0 and its numerical behavior.
 
+For sequential multisite previews, `ALIGNMENT='approved_local'` starts from the
+global comparison and visits each selected site's separately approved local fit.
+Section 4b must record an exact `local:SOURCE:WINDOW` approval for every selected
+site. The visualization record freezes each fit identifier and transform checksum;
+single-site and simultaneous options retain their existing behavior.
+
 Section 5 reuses outputs by default. Explicit `regenerate_figures=True` or
 `regenerate_preview=True` creates numbered `__r002`, `__r003`, … outputs and
 preserves previous files and validation records. `analysis/visualization_outputs.json`

@@ -202,8 +202,8 @@ def resolve_yaml(path,defaults_path=None,workspace=None):
     visual=effective['visualization']
     if visual['mode'] not in ('auto','single','simultaneous','sequential'):
         raise ValueError('visualization.mode must be auto, single, simultaneous, or sequential.')
-    if visual['alignment'] not in ('auto','global','local'):
-        raise ValueError('visualization.alignment must be auto, global, or local.')
+    if visual['alignment'] not in ('auto','global','local','approved_local'):
+        raise ValueError('visualization.alignment must be auto, global, local, or approved_local.')
     requested=visual['sites']
     if requested=='all':selected_keys=list(grouped)
     elif isinstance(requested,list) and requested and all(isinstance(x,str) and x in grouped for x in requested):
@@ -218,6 +218,8 @@ def resolve_yaml(path,defaults_path=None,workspace=None):
     alignment=visual['alignment'] if visual['alignment']!='auto' else ('local' if mode=='single' else 'global')
     if mode=='simultaneous' and alignment!='global':
         raise ValueError('Simultaneous multisite views require one shared global transformation.')
+    if alignment=='approved_local' and mode!='sequential':
+        raise ValueError('approved_local requires sequential mode.')
     if mode=='sequential' and alignment=='local' and any(raw.get('sites',{}).get(x,{}).get('alignment')!='local' for x in selected_keys):
         raise ValueError('Sequential local views require explicit sites.<site>.alignment: local for every selected site.')
     project=raw.get('project',{})

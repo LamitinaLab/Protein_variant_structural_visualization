@@ -46,7 +46,16 @@ interface_analysis: false
 
 Per-site overrides are checked against retrieved sequence correspondence. An override never silently changes the mapped residue. For `numbering: mature`, each site needs `precursor_residue` and `reference_sequence`, a local FASTA file containing the mature reference protein. Section 2 aligns that sequence to the retrieved precursor and verifies the mapping; it never assumes a fixed offset. The FASTA is copied into the run for reproducibility.
 
-Simultaneous movies always use one global rigid structural transformation. Sequential movies use the global fit by default. Site-specific local views require `alignment: local` and explicit `sites.<site>.alignment: local` for each selected site; these views are labeled in the movie. You can change the selected sites and mode in section 5 without repeating scientific analysis. Duration grows by seven seconds per additional sequential site and keeps a five-second final hold.
+Simultaneous movies always use one global rigid structural transformation. Sequential movies use the global fit by default. Site-specific local views require `alignment: local` and explicit `sites.<site>.alignment: local` for each selected site; these views are labeled in the movie. You can change the selected sites and mode in section 5 without repeating scientific analysis. Existing sequential modes grow by seven seconds per additional site; `approved_local` uses longer local holds and global return transitions.
+
+For different approved local fits in one sequential preview, set
+`MOVIE_MODE='sequential'` and `ALIGNMENT='approved_local'` in Section 5b (or use
+`visualization: {mode: sequential, sites: all, alignment: approved_local}` in a new
+YAML run). First record each selected site's exact `local:SOURCE:WINDOW` fit in
+Section 4b. The movie moves from the global comparison to each local fit, holds
+the highlighted wild-type residues, and returns to global context between sites.
+Its filenames identify the mode and selected sites; saved provenance records the
+exact fit IDs and transform checksums. Existing visualizations remain preserved.
 
 The optional `animation: {movie_type: detailed}` uses the existing methodology movie renderer for one selected site. Multiple-site movies use the simplified presentation renderer.
 

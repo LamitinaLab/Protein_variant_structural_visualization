@@ -56,11 +56,20 @@ def validate_current(root,include_preview=False,require_final=False):
     decisions=json.loads(decisions_path.read_text()) if decisions_path.is_file() else {}
     omitted=set(cfg.get('archive_omitted_files',[]))
     if decisions.get('render_selection')!=bundle['choice']:errors.append('Current visualization selection differs from decisions')
+    if bundle['choice']['alignment']=='approved_local':
+        from src.multisite_visualization import approved_local_fits
+        try:
+            current=approved_local_fits(root,bundle['choice']['selected_sites'])
+        except (PermissionError,ValueError,FileNotFoundError) as exc:
+            errors.append(f'Current approved local fits are unavailable: {exc}')
+        else:
+            if current!=bundle['choice'].get('site_fits'):
+                errors.append('Current approved local fit identifiers or checksums changed')
     for n in bundle['choice']['selected_sites']:
         if not decisions.get('site_correspondence_approvals',{}).get(str(n)):
             errors.append(f'Current positional correspondence is not approved: {n}')
         alignment=bundle['choice']['alignment']
-        if alignment!='global' and decisions.get('structural_fit_approvals',{}).get(str(n))!=alignment:
+        if alignment not in ('global','approved_local') and decisions.get('structural_fit_approvals',{}).get(str(n))!=alignment:
             errors.append(f'Current structural fit is not approved: {n}')
     for kind in ('figures','preview','final'):
         if kind=='preview' and not include_preview:continue
