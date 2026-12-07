@@ -80,3 +80,32 @@ def test_general_sidechain_environment_and_arg_symmetry():
     distances=arginine_atom_separations(fixed,mobile,np.eye(4))
     assert distances['guanidinium_assignment']=='swapped'
     assert max(distances['terminal_N_distances_A'].values())<1e-6
+
+
+def test_glycine_environment_uses_backbone_reference_and_unavailable_sidechain_metrics():
+    """Frozen WDR36 structures exercise glycine on both protein sides."""
+    config=load_configuration('wdr36/config.json')
+    human,model=load_inputs(config,Path('wdr36'))
+    for site in (16,21,47):
+        result=residue_environment(human,site)
+        assert result['aa']=='G'
+        assert result['neighborhood_reference']=='backbone heavy atoms (N, CA, C, O)'
+        assert result['sidechain_measurements_status']=='not_applicable'
+        assert result['sidechain_sasa_A2'] is None
+        assert result['sidechain_coordinates'] is None
+        assert result['contacts_5_A']
+        assert result['hydrogen_bond_candidates']==[]
+    # The model side is also supported when its corresponding residue is glycine.
+    model_gly=next(i+1 for i,r in enumerate(model['residues']) if r.resname=='GLY')
+    result=residue_environment(model,model_gly)
+    assert result['aa']=='G' and result['sidechain_sasa_A2'] is None
+
+
+def test_nonglycine_missing_sidechain_atoms_remains_an_error():
+    config=load_configuration('wdr36/config.json')
+    human,_=load_inputs(config,Path('wdr36'))
+    residue=next(r for r in human['residues'] if r.resname=='ASN')
+    for atom in ('CB','CG','OD1','ND2'):
+        residue.detach_child(atom)
+    with pytest.raises(ValueError,match='No heavy side-chain atoms'):
+        residue_environment(human,residue.id[1])

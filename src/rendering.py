@@ -107,6 +107,10 @@ def cartoon(protein,cfg):
 def residue_mesh(residue,cfg):
     atoms = [a for a in residue if a.element != 'H' and
              (not cfg.sidechain_only or a.name not in ('N','CA','C','O','OXT'))]
+    # Glycine has no heavy side chain.  Keep it visible with its real
+    # backbone atoms when a side-chain-only presentation is requested.
+    if not atoms and residue.resname == 'GLY':
+        atoms = [a for a in residue if a.element != 'H' and a.name in ('N','CA','C','O','OXT')]
     if not atoms:
         raise ValueError('No atoms selected for variant highlight.')
     covalent = dict(C=0.76,N=0.71,O=0.66,S=1.05)

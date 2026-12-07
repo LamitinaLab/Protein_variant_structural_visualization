@@ -79,18 +79,26 @@ def residue_environment(protein, site):
 
     Hydrogen bonds and salt bridges are distance/chemistry candidates only;
     protonation, hydrogens and partner geometry are not established.
+
+    Glycine is the defined exception: it has no heavy side-chain atoms.  Its
+    neighborhood is therefore measured from all of its backbone heavy atoms
+    (N, CA, C and O), explicitly labeled as a backbone reference.  Side-chain
+    measurements remain unavailable rather than being represented as zero.
     """
     residues=protein['residues'];target=residues[site-1]
     ShrakeRupley(n_points=200,probe_radius=1.4).compute(protein['structure'][0],level='R')
     side=[a for a in target if a.name not in ('N','CA','C','O') and a.element not in ('H','D')]
-    if not side:raise ValueError(f'No heavy side-chain atoms at residue {site}.')
+    is_glycine=target.resname=='GLY'
+    if not side and not is_glycine:
+        raise ValueError(f'No heavy side-chain atoms at residue {site}.')
+    neighborhood_atoms=side if side else [target[name] for name in ('N','CA','C','O') if name in target]
     sse=secondary_structure(protein)
     contacts=[];hb=[];salt=[]
     arg_terminal={'NE':'CD','NH1':'CZ','NH2':'CZ'}
     for j,residue in enumerate(residues):
         if j==site-1:continue
         atoms=[a for a in residue if a.element not in ('H','D')]
-        d,a,b=min(((float(np.linalg.norm(t.coord-p.coord)),t,p) for t in side for p in atoms),key=lambda row:row[0])
+        d,a,b=min(((float(np.linalg.norm(t.coord-p.coord)),t,p) for t in neighborhood_atoms for p in atoms),key=lambda row:row[0])
         if d<=5:
             contacts.append(dict(residue=j+1,aa=protein['sequence'][j],minimum_distance_A=d,
                 target_atom=a.name,partner_atom=b.name,within_4_A=d<=4,
@@ -121,10 +129,12 @@ def residue_environment(protein, site):
         secondary_structure_PSEA=str(sse[site-1]),
         phi_deg=phi_psi(residues,site-1)[0],psi_deg=phi_psi(residues,site-1)[1],
         sasa_A2=float(target.sasa),relative_sasa=float(target.sasa/residue_max_acc['Wilke'][target.resname]),
-        sidechain_sasa_A2=float(sum(a.sasa for a in side)),
+        sidechain_measurements_status='not_applicable' if is_glycine else 'available',
+        neighborhood_reference='backbone heavy atoms (N, CA, C, O)' if is_glycine else 'heavy side-chain atoms',
+        sidechain_sasa_A2=None if is_glycine else float(sum(a.sasa for a in side)),
         contacts_4_A=[x for x in contacts if x['within_4_A']],contacts_5_A=contacts,
         hydrogen_bond_candidates=hb,salt_bridge_candidates=salt,
-        sidechain_coordinates={a.name:a.coord.astype(float).tolist() for a in side},
+        sidechain_coordinates=None if is_glycine else {a.name:a.coord.astype(float).tolist() for a in side},
         method='Shrake-Rupley 200 points, 1.4 A probe, isolated predicted monomer; Wilke maximum ASA')
 
 
