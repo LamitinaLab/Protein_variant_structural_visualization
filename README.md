@@ -4,6 +4,15 @@ Start with [QUICKSTART.md](QUICKSTART.md), copy `configs/template.yaml` to a new
 
 `archive_manager.ipynb` is the separate, explicit archive workflow. Set its active-run path to the run directory from the main notebook, inspect its readiness and dry run, then enable copy-only archive creation. Four validated archives are under `archive/`, including the reproducible YAML PDHA1 archive and the preserved legacy PDHA1 archive.
 
+## Single-protein surface analysis
+
+Open [protein_surface_analysis.ipynb](protein_surface_analysis.ipynb) with the project kernel and set `ACCESSION` in section 1. The default `O43791` is human SPOP. A run requires a full-length AlphaFold DB PDB with canonical UniProt sequence and residue numbering. Runs default to `runs/protein_surface/<accession>`.
+
+- For an offline SPOP example, set `INPUT_SOURCE = Path('tests/fixtures/surface_spop')` and `OFFLINE = True`. Other offline sources can be a verified surface run, a correspondence archive with input checksums, or a correspondence run with `analysis/methodology.json` containing input checksums. The workflow copies verified input bytes into its own directory. Reopen that directory with the same settings for offline replay. If you change a scientific setting, choose a new run directory.
+- The surface traces the center of a 1.4 Å probe by default. Both the mesh and the exposure reference retain locally accessible surfaces of sealed cavities. The default 0.4 Å grid is validated against a 960-point-per-atom Shrake–Rupley run. The residue CSV uses 200 points per atom and Wilke/Tien RSA normalization. Inspect pLDDT and the vertex ambiguity flags when interpreting local features.
+- Enable `LAUNCH_VIEWER` for picking and interactive color layers. Embedded rendering uses the optional PyVista Jupyter/Trame extras and `ipywidgets` in the active kernel. The native window supports picking, keyboard controls, and the opacity slider. Close the viewer before rerunning its notebook cell.
+- The run includes `residues/residues.csv`, `surface/atoms.csv`, `surface/surface.vtp`, `surface/validation.json`, and `report/manifest.json`. The atom CSV resolves VTP `atom_id` values. Numeric outputs describe the confidence and surface geometry of the predicted monomer.
+
 ## Project layout
 
 - `src/`: reusable scientific algorithms, rendering, archival utilities, and notebook-facing workflow orchestration.

@@ -2,3 +2,7 @@
 tests/fixtures/pnpt1/analysis/transforms/*.json text eol=crlf
 tests/fixtures/output/analysis/equivalence_v2/transforms/*.json text eol=crlf
 tests/fixtures/structures/*_uniprot.json text eol=crlf
+
+# Surface input provenance verifies the original bytes across platforms.
+tests/fixtures/surface_spop/O43791* -text
+tests/fixtures/structures/Q965N3.pdb -text

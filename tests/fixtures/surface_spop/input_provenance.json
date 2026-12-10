@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "model": {
+    "accession": "O43791",
+    "entry_id": "AF-O43791-F1",
+    "version": 6,
+    "pdb_url": "https://alphafold.ebi.ac.uk/files/AF-O43791-F1-model_v6.pdb",
+    "model_date": "2025-08-01",
+    "chain": "A",
+    "length": 374,
+    "gene": "SPOP",
+    "organism": "Homo sapiens"
+  },
+  "source": {
+    "kind": "versioned_database_download",
+    "uniprot_url": "https://rest.uniprot.org/uniprotkb/O43791.json",
+    "alphafold_api_url": "https://alphafold.ebi.ac.uk/api/prediction/O43791"
+  },
+  "sha256": {
+    "O43791_uniprot.json": "d1423c0f469180f78bca38532e52c7ef0638507bce66ab22f1c5793553bc6f46",
+    "O43791_alphafold.json": "eaa04ef3fe1f5c0df2bf74f29e151a512698f3da4934a2265a3673113d4dd53d",
+    "O43791.pdb": "0328359b3f6e81786643db1e94d63ab3574d8699787f7e5412d400141045f3b8"
+  }
+}
