@@ -8,8 +8,9 @@ import pyvista as pv
 import pytest
 from vtkmodules.vtkRenderingCore import vtkCellPicker
 
+from src.surface_chemistry import annotate_residues, annotate_vertices
 from src.surface_inputs import validate_model
-from src.surface_viewer import SurfaceViewer
+from src.surface_viewer import COLOR_FIELDS, LEGEND_LABELS, SurfaceViewer
 
 
 FIXTURE = Path(__file__).resolve().parent / 'fixtures/surface_spop'
@@ -27,7 +28,9 @@ def _viewer(tmp_path):
     mesh.point_data['atom_candidate_count'] = np.full(mesh.n_points, 2)
     for field in ('sasa_A2', 'rsa', 'plddt'):
         mesh.point_data[field] = np.where(first, *residues[field])
-    return SurfaceViewer(mesh, residues, protein, tmp_path / 'screenshots')
+    table = annotate_residues(residues)
+    annotate_vertices(mesh, table)
+    return SurfaceViewer(mesh, table, protein, tmp_path / 'screenshots')
 
 
 def test_offscreen_render_pick_controls_and_cleanup(tmp_path):
@@ -59,6 +62,26 @@ def test_offscreen_render_pick_controls_and_cleanup(tmp_path):
         assert viewer.highlight_actor is not None
         viewer.inspect(1)
         assert 'Low model confidence' in viewer.inspection
+        assert 'Kyte–Doolittle +1.9' in viewer.inspection
+        assert 'Polarity nonpolar' in viewer.inspection
+        assert 'Nominal side-chain charge neutral' in viewer.inspection
+        viewer.set_cartoon(True)
+        highlight = viewer.highlight_actor
+        for field in ('Hydrophobicity — Kyte–Doolittle', 'Polarity', 'Nominal side-chain charge'):
+            viewer.set_coloring(field)
+            scalars, legend, _, limits = COLOR_FIELDS[field]
+            lut = viewer.surface_actor.mapper.lookup_table
+            assert lut.scalar_range == limits
+            # Read the VTK record count directly, including with VTK 9.7 where
+            # PyVista's annotations getter can iterate over unused capacity.
+            labels = {lut.GetAnnotatedValue(i).ToDouble(): lut.GetAnnotation(i)
+                      for i in range(lut.GetNumberOfAnnotatedValues())}
+            assert labels == LEGEND_LABELS[scalars]
+            assert list(viewer.plotter.scalar_bars.keys()) == [legend]
+            assert viewer.plotter.camera_position == camera
+            assert viewer.surface_actor.prop.opacity == pytest.approx(0.45)
+            assert viewer.cartoon_actor.visibility
+            assert viewer.highlight_actor is highlight
         assert viewer.plotter.camera_position == camera
         assert viewer.screenshot().read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
         viewer.reset_camera()

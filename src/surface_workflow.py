@@ -18,6 +18,7 @@ import pyvista as pv
 import yaml
 
 from src.structure_utils import write_json
+from src.surface_chemistry import CHEMISTRY_PROVENANCE, annotate_residues, annotate_vertices
 from src.surface_geometry import model_atoms, residue_exposure, solvent_accessible_mesh, vertex_ownership
 from src.surface_inputs import (INPUT_PROVENANCE, acquire_model, canonical_accession, digest, input_names,
                                 validate_model, verify_replay_source)
@@ -25,6 +26,9 @@ from src.surface_inputs import (INPUT_PROVENANCE, acquire_model, canonical_acces
 
 SURFACE_SCHEMA = 1
 METHODOLOGY = 'solvent_accessible_expanded_spheres/1.0.0'
+# Workflow bytes at Milestone 1 (3366e34), for LF and CRLF checkouts.
+_LEGACY_WORKFLOW_HASHES = ('6766fd02171c2bbca5de45ddca5bfb346350edc605708c43eeb9fed24c7d50ca',
+                           'a9944df2f6c1865535bc6b627ce3d2856e6aa429103b2999cc6083f978484906')
 
 
 @dataclass(frozen=True)
@@ -92,7 +96,12 @@ class SurfaceRun:
         self.scientific_software = _software(('biopython', 'numpy', 'scipy', 'pandas', 'vtk', 'pyvista'))
         source_dir = Path(__file__).resolve().parent
         self.source_sha256 = {name: digest(source_dir / name) for name in
-                              ('surface_inputs.py', 'surface_geometry.py', 'surface_workflow.py', 'structure_utils.py')}
+                              ('surface_inputs.py', 'surface_geometry.py', 'surface_workflow.py',
+                               'surface_chemistry.py', 'structure_utils.py')}
+        self.geometry_source = {name: self.source_sha256[name] for name in
+                                ('surface_inputs.py', 'surface_geometry.py', 'structure_utils.py')}
+        self.chemistry_source = dict(conventions=CHEMISTRY_PROVENANCE,
+                                     source_sha256=self.source_sha256['surface_chemistry.py'])
         self.frozen = dict(schema_version=SURFACE_SCHEMA, methodology=METHODOLOGY, settings=asdict(settings),
                            coordinate_frame='Original AlphaFold Cartesian coordinates in angstroms',
                            surface_definition='Solvent-accessible boundary of the union of probe-expanded atomic spheres',
@@ -116,11 +125,16 @@ class SurfaceRun:
             with self.config_file.open('x', encoding='utf-8') as stream:
                 yaml.safe_dump(self.frozen, stream, sort_keys=False)
         self._stages = {}
+        self._stage_paths = {}
 
-    def _stage(self, name: str, dependencies: dict, names: tuple[str, ...], build: Callable[[Path], None]) -> Path:
-        target = self.root / name
-        identity = _fingerprint(dict(schema_version=SURFACE_SCHEMA, methodology=METHODOLOGY,
-                                     stage=name, dependencies=dependencies))
+    def _stage(self, name: str, dependencies: dict, names: tuple[str, ...], build: Callable[[Path], None],
+               *, versioned: bool = False) -> Path:
+        def fingerprint(deps):
+            return _fingerprint(dict(schema_version=SURFACE_SCHEMA, methodology=METHODOLOGY,
+                                     stage=name, dependencies=deps))
+
+        identity = fingerprint(dependencies)
+        target = self.root / (f'{name}-{identity[:12]}' if versioned else name)
         if target.is_symlink():
             raise ValueError(f'Surface stage cannot be a symlink: {target}')
         if not target.exists():
@@ -140,10 +154,15 @@ class SurfaceRun:
                     # A concurrent process published the checkpoint. Its
                     # dependencies and checksums are verified below.
         record = _read_json(target / 'stage.json')
-        if record.get('fingerprint') != identity:
+        accepted = {identity}
+        if name in ('residues', 'surface'):
+            accepted.update(fingerprint(dependencies | {'source': self.geometry_source | {'surface_workflow.py': old}})
+                            for old in _LEGACY_WORKFLOW_HASHES)
+        if record.get('fingerprint') not in accepted:
             raise ValueError(f'{name} dependencies differ from the saved artifacts. Choose a new surface run directory.')
         _check_payload(target, record['sha256'], names)
         self._stages[name] = record
+        self._stage_paths[name] = target
         return target
 
     def inputs(self, source: Path | str | None = None, *, offline: bool = False) -> tuple[dict, dict]:
@@ -170,7 +189,7 @@ class SurfaceRun:
             raise ValueError('Validate inputs before calculating exposure.')
         cfg = self.settings
         dependencies = dict(inputs=self.provenance['sha256'], software=self.scientific_software,
-                            source=self.source_sha256, probe=cfg.probe_A, samples=cfg.sasa_samples,
+                            source=self.geometry_source, probe=cfg.probe_A, samples=cfg.sasa_samples,
                             reference_samples=cfg.reference_samples, confidence=cfg.low_confidence_plddt)
 
         def build(directory):
@@ -182,7 +201,17 @@ class SurfaceRun:
         directory = self._stage('residues', dependencies, ('residues.csv', 'exposure.json'), build)
         self.residues = pd.read_csv(directory / 'residues.csv')
         self.exposure_summary = _read_json(directory / 'exposure.json')
-        return self.residues.copy(), self.exposure_summary.copy()
+
+        def build_chemistry(target):
+            # Preserve the exact serialized baseline values in the extended CSV.
+            baseline = pd.read_csv(directory / 'residues.csv', dtype=str)
+            annotate_residues(baseline).to_csv(target / 'residues.csv', index=False)
+
+        self.residue_export = self._stage('residue_chemistry',
+                                          dict(baseline=self._stages['residues']['sha256'], **self.chemistry_source),
+                                          ('residues.csv',), build_chemistry, versioned=True) / 'residues.csv'
+        self.annotated_residues = pd.read_csv(self.residue_export)
+        return self.annotated_residues.copy(), self.exposure_summary.copy()
 
     def surface(self) -> tuple[pv.PolyData, dict]:
         """Generate and validate the annotated SAS against independent exposure."""
@@ -191,7 +220,7 @@ class SurfaceRun:
         cfg = self.settings
         atoms = self.atoms
         dependencies = dict(exposure=self._stages['residues']['sha256'], inputs=self.provenance['sha256'],
-                            settings=asdict(cfg), software=self.scientific_software, source=self.source_sha256)
+                            settings=asdict(cfg), software=self.scientific_software, source=self.geometry_source)
 
         def build(directory):
             radii = atoms.radii + cfg.probe_A
@@ -245,7 +274,18 @@ class SurfaceRun:
         self.validation = _read_json(directory / 'validation.json')
         if not self.validation['passed']:
             raise ValueError(f'Surface failed validation. Review {directory / "validation.json"} before viewing or exporting.')
-        self.mesh = pv.read(directory / 'surface.vtp')
+
+        def build_chemistry(target):
+            mesh = pv.read(directory / 'surface.vtp')
+            annotate_vertices(mesh, self.annotated_residues)
+            mesh.save(target / 'surface.vtp')
+
+        self.mesh_export = self._stage('surface_chemistry',
+                                        dict(baseline=self._stages['surface']['sha256'],
+                                             residues=self._stages['residue_chemistry']['sha256'],
+                                             **self.chemistry_source),
+                                        ('surface.vtp',), build_chemistry, versioned=True) / 'surface.vtp'
+        self.mesh = pv.read(self.mesh_export)
         return self.mesh, self.validation.copy()
 
     def export(self) -> Path:
@@ -256,14 +296,14 @@ class SurfaceRun:
         if config != self.frozen:
             raise ValueError('Surface configuration was modified during analysis.')
         checksums = {'surface_config.yaml': digest(self.config_file)}
-        for stage in ('inputs', 'residues', 'surface'):
-            path = self.root / stage
+        for stage in ('inputs', 'residues', 'surface', 'residue_chemistry', 'surface_chemistry'):
+            path = self._stage_paths[stage]
             record = self._stages[stage]
             _check_payload(path, record['sha256'], tuple(record['sha256']))
             if record != _read_json(path / 'stage.json'):
                 raise ValueError(f'{stage} checkpoint metadata changed during analysis.')
-            checksums[f'{stage}/stage.json'] = digest(path / 'stage.json')
-            checksums.update({f'{stage}/{name}': checksum for name, checksum in record['sha256'].items()})
+            checksums[f'{path.name}/stage.json'] = digest(path / 'stage.json')
+            checksums.update({f'{path.name}/{name}': checksum for name, checksum in record['sha256'].items()})
 
         def build(directory):
             write_json(directory / 'manifest.json', dict(schema_version=SURFACE_SCHEMA, methodology=METHODOLOGY,
@@ -271,6 +311,9 @@ class SurfaceRun:
                        software=self.scientific_software | _software(('trame', 'ipywidgets', 'jupyter-client')),
                        python=platform.python_version(), platform=platform.platform(),
                        source_sha256=self.source_sha256, artifact_sha256=checksums,
-                       stages=self._stages, validation=self.validation))
+                       stages=self._stages, validation=self.validation, surface_chemistry=CHEMISTRY_PROVENANCE,
+                       residue_csv=self.residue_export.relative_to(self.root).as_posix(),
+                       annotated_vtp=self.mesh_export.relative_to(self.root).as_posix()))
 
-        return self._stage('report', dict(payload=checksums, source=self.source_sha256), ('manifest.json',), build) / 'manifest.json'
+        return self._stage('report', dict(payload=checksums, source=self.source_sha256),
+                           ('manifest.json',), build, versioned=True) / 'manifest.json'

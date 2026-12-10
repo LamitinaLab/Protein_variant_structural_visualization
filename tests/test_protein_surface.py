@@ -12,11 +12,13 @@ from nbclient import NotebookClient
 import nbformat
 import numpy as np
 import pytest
+import pandas as pd
+import pyvista as pv
 
 from src.structure_utils import write_json
 from src.surface_geometry import SurfaceAtoms, solvent_accessible_mesh, vertex_ownership
 from src.surface_inputs import digest, input_names, validate_model
-from src.surface_workflow import SurfaceRun, SurfaceSettings
+from src.surface_workflow import SurfaceRun, SurfaceSettings, _LEGACY_WORKFLOW_HASHES
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -183,7 +185,7 @@ def test_unverified_sources_nested_outputs_and_changed_settings_are_blocked(tmp_
         SurfaceRun(output, SurfaceSettings('O43791', grid_spacing_A=0.25))
 
 
-def test_nonhuman_input_from_correspondence_checksums(tmp_path):
+def test_nonhuman_input_from_correspondence_checksums(tmp_path, monkeypatch):
     source = tmp_path / 'previous_run'
     # These frozen fixture bytes match the original PNPT1 archive manifest.
     files = {'structures/Q965N3.pdb': '6cb4e25fc82837c75e3fa2232952a53a083b14259351e898945516ea8ed704f9',
@@ -196,6 +198,8 @@ def test_nonhuman_input_from_correspondence_checksums(tmp_path):
     methodology = source / 'analysis/methodology.json'
     write_json(methodology, dict(input_sha256=files))
     run = SurfaceRun(tmp_path / 'test_surface', SurfaceSettings('Q965N3'), progress=False)
+    # Produce the exact Milestone 1 checkpoint fingerprint for these baseline bytes.
+    run.geometry_source['surface_workflow.py'] = _LEGACY_WORKFLOW_HASHES[0]
     _, provenance = run.inputs(source, offline=True)
     assert provenance['source']['kind'] == 'correspondence_run'
     assert provenance['model']['organism'] == 'Caenorhabditis elegans'
@@ -207,6 +211,34 @@ def test_nonhuman_input_from_correspondence_checksums(tmp_path):
     assert report['mesh_area_A2'] == pytest.approx(reference['higher_sampling_total_A2'], rel=0.05)
     assert np.unique(mesh.point_data['canonical_residue']).size > 500
     assert run.export().is_file()
+    table_base = pd.read_csv(run.root / 'residues/residues.csv')
+    pd.testing.assert_frame_equal(table[table_base.columns], table_base, check_exact=True)
+    mesh_base = pv.read(run.root / 'surface/surface.vtp')
+    np.testing.assert_array_equal(mesh.faces, mesh_base.faces)
+    np.testing.assert_array_equal(mesh.points, mesh_base.points)
+    for field in mesh_base.point_data:
+        np.testing.assert_array_equal(mesh.point_data[field], mesh_base.point_data[field])
+    np.testing.assert_array_equal(mesh['kyte_doolittle_hydropathy'],
+                                  table.set_index('canonical_residue').loc[mesh['canonical_residue'],
+                                                                            'kyte_doolittle_hydropathy'])
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Chemistry replay attempted to regenerate existing science.')
+
+    for step in ('residue_exposure', 'solvent_accessible_mesh', 'vertex_ownership'):
+        monkeypatch.setattr(f'src.surface_workflow.{step}', forbidden)
+    previous = run.residue_export, run.mesh_export, run.export()
+    hashes = [digest(file) for file in previous]
+    replay = SurfaceRun(run.root, run.settings, progress=False)
+    replay.inputs(offline=True)
+    replay.exposure()
+    replay.surface()
+    assert (replay.residue_export, replay.mesh_export, replay.export()) == previous
+    replay.chemistry_source['source_sha256'] = 'changed-in-test'
+    replay.exposure()
+    replay.surface()
+    assert all(new != old for new, old in zip((replay.residue_export, replay.mesh_export, replay.export()), previous))
+    assert [digest(file) for file in previous] == hashes
     assert all(digest(source / name) == checksum for name, checksum in files.items())
     assert digest(methodology) == provenance['source']['proof_sha256']
 
@@ -226,7 +258,7 @@ def test_spop_fresh_notebook_and_unchanged_offline_replay(tmp_path):
         NotebookClient(notebook, timeout=90, kernel_name='python3', resources={'metadata': {'path': str(REPO)}}).execute()
 
     execute(str(FIXTURE))
-    report_file = root / 'report/manifest.json'
+    report_file, = root.glob('report-*/manifest.json')
     before = digest(report_file)
     manifest = json.loads(report_file.read_text(encoding='utf-8'))
     assert manifest['model']['gene'] == 'SPOP'
@@ -234,6 +266,12 @@ def test_spop_fresh_notebook_and_unchanged_offline_replay(tmp_path):
     assert manifest['model']['length'] == 374
     assert manifest['validation']['passed']
     assert manifest['validation']['low_confidence_residues'] == 42
+    annotated = pv.read(root / manifest['annotated_vtp'])
+    original = pv.read(root / 'surface/surface.vtp')
+    np.testing.assert_array_equal(annotated.faces, original.faces)
+    np.testing.assert_array_equal(annotated.points, original.points)
+    for field in original.point_data:
+        np.testing.assert_array_equal(annotated.point_data[field], original.point_data[field])
     execute(None)
     assert digest(report_file) == before
     assert all(digest(root / name) == checksum for name, checksum in manifest['artifact_sha256'].items())

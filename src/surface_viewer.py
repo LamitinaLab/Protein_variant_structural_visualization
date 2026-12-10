@@ -9,6 +9,7 @@ import pyvista as pv
 
 from src.config import Config
 from src.rendering import cartoon
+from src.surface_chemistry import CHARGE_LABELS, HYDROPATHY_FIELD, POLARITY_LABELS
 
 
 COLOR_FIELDS = {
@@ -16,6 +17,15 @@ COLOR_FIELDS = {
     'SASA': ('sasa_A2', 'Residue SASA (Å²)', 'viridis', None),
     'RSA': ('rsa', 'Residue RSA (fraction)', 'viridis', None),
     'pLDDT': ('plddt', 'AlphaFold pLDDT (0–100)', 'cividis', (0, 100)),
+    'Hydrophobicity — Kyte–Doolittle': (HYDROPATHY_FIELD, 'Kyte–Doolittle hydropathy', 'BrBG_r', (-4.5, 4.5)),
+    'Polarity': ('polarity', 'Side-chain polarity', ['#d8a24c', '#288fa8', '#747987'], (-0.5, 2.5)),
+    'Nominal side-chain charge': ('nominal_side_chain_charge', 'Nominal side-chain charge',
+                                  ['#cf4141', '#d9dde2', '#416bcc', '#a864c4', '#747987'], (-0.5, 4.5)),
+}
+LEGEND_LABELS = {
+    HYDROPATHY_FIELD: {-4.5: 'Hydrophilic (-4.5)', 0: '0', 4.5: 'Hydrophobic (+4.5)'},
+    'polarity': {i: label.capitalize() for i, label in enumerate(POLARITY_LABELS)},
+    'nominal_side_chain_charge': {i: label.capitalize() for i, label in enumerate(CHARGE_LABELS)},
 }
 
 
@@ -56,12 +66,23 @@ class SurfaceViewer:
         if field not in COLOR_FIELDS:
             raise ValueError(f'Unknown surface color field: {field}')
         scalars, legend, cmap, clim = COLOR_FIELDS[field]
+        if scalars is not None and scalars not in self.mesh.point_data:
+            raise ValueError(f'{field} is unavailable. Open the chemistry-annotated surface export.')
+        labels = LEGEND_LABELS.get(scalars)
+        legend_args = {'title': legend, 'color': 'white'}
+        if labels:
+            legend_args.update(n_labels=0, use_opacity=False, position_x=0.24, position_y=0.12, width=0.70)
         if self.surface_actor is not None:
+            previous_legend = COLOR_FIELDS[self.field][1]
+            if previous_legend in self.plotter.scalar_bars:
+                self.plotter.remove_scalar_bar(previous_legend, render=False)
             self.plotter.remove_actor(self.surface_actor, reset_camera=False, render=False)
         self.surface_actor = self.plotter.add_mesh(
             self.mesh, name='surface', scalars=scalars, color='#90ACC1' if scalars is None else None,
             cmap=cmap, clim=clim, opacity=self.opacity, smooth_shading=False,
-            show_scalar_bar=scalars is not None, scalar_bar_args={'title': legend, 'color': 'white'},
+            show_scalar_bar=scalars is not None, scalar_bar_args=legend_args, annotations=labels,
+            n_colors=len(cmap) if isinstance(cmap, list) else 256, nan_color='#747987',
+            interpolate_before_map=not isinstance(cmap, list),
             reset_camera=False, render=render)
         self.field = field
 
@@ -100,6 +121,11 @@ class SurfaceViewer:
         self.selected = residue
         message = (f'{self.protein["accession"]} {row.amino_acid}{residue}   |   SASA {row.sasa_A2:.1f} Å²   '
                    f'|   RSA {row.rsa:.3f}   |   pLDDT {row.plddt:.1f}')
+        if HYDROPATHY_FIELD in row:
+            value = row[HYDROPATHY_FIELD]
+            hydropathy = f'{value:+.1f}' if np.isfinite(value) else 'unavailable'
+            message += (f'\nKyte–Doolittle {hydropathy}   |   Polarity {row.polarity}   '
+                        f'|   Nominal side-chain charge {row.nominal_side_chain_charge}')
         if row.low_confidence:
             message += '   |   Low model confidence'
         if ambiguous:
@@ -154,8 +180,9 @@ class SurfaceViewer:
         return file
 
     def _native_controls(self):
-        for key, field in zip(('1', '2', '3', '4'), COLOR_FIELDS):
-            self.plotter.add_key_event(key, lambda field=field: self.set_coloring(field))
+        for key, (field, (scalars, *_)) in enumerate(COLOR_FIELDS.items(), 1):
+            if scalars is None or scalars in self.mesh.point_data:
+                self.plotter.add_key_event(str(key), lambda field=field: self.set_coloring(field))
         self.plotter.add_key_event('c', lambda: self.set_cartoon(not self.cartoon_actor or not self.cartoon_actor.visibility))
         self.plotter.add_key_event('h', lambda: self.set_highlight(not self.highlight_enabled))
         self.plotter.add_key_event('r', self.reset_camera)
@@ -163,13 +190,17 @@ class SurfaceViewer:
         self.plotter.add_slider_widget(self.set_opacity, (0, 1), value=self.opacity, title='Surface opacity',
                                        pointa=(0.63, 0.9), pointb=(0.96, 0.9), color='white')
         self.plotter.add_text('Right-click to inspect | 1 Uniform  2 SASA  3 RSA  4 pLDDT\n'
+                              '5 Hydropathy  6 Polarity  7 Nominal charge\n'
                               'C Cartoon  H Highlight  R Reset  S Screenshot', position='upper_left',
                               font_size=10, color='white', name='controls')
 
     def _notebook_controls(self):
         import ipywidgets as widgets
 
-        colors = widgets.Dropdown(options=list(COLOR_FIELDS), value=self.field, description='Color')
+        options = [field for field, (scalars, *_) in COLOR_FIELDS.items()
+                   if scalars is None or scalars in self.mesh.point_data]
+        colors = widgets.Dropdown(options=options, value=self.field, description='Color',
+                                  layout=widgets.Layout(width='335px'))
         opacity = widgets.FloatSlider(value=self.opacity, min=0, max=1, step=0.05, description='Opacity',
                                       continuous_update=False)
         overlay = widgets.Checkbox(value=False, description='Cartoon')
