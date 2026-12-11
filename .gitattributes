@@ -6,3 +6,4 @@ tests/fixtures/structures/*_uniprot.json text eol=crlf
 # Surface input provenance verifies the original bytes across platforms.
 tests/fixtures/surface_spop/O43791* -text
 tests/fixtures/structures/Q965N3.pdb -text
+tests/fixtures/structures/Q8TCS8.pdb -text

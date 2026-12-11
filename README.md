@@ -14,6 +14,12 @@ Open [protein_surface_analysis.ipynb](protein_surface_analysis.ipynb) with the p
 - The chemistry layers use fixed scales across proteins. Kyte–Doolittle hydropathy is dimensionless (−4.5 hydrophilic, 0 midpoint, +4.5 hydrophobic). Side-chain polarity classifies Cys and Tyr as polar and Gly and Pro as nonpolar. Nominal near-neutral charge is negative for Asp/Glu (red), positive for Lys/Arg (blue), conditional for His (purple), and neutral for the other standard residues (light gray), including Cys and Tyr. Terminal groups are excluded. Unsupported identities have missing hydropathy and explicit unsupported categories in the annotation module. The canonical monomer input validator requires standard amino acids. These labels describe sequence chemistry. Protonation and electrostatic potential depend on additional physical information. [Kyte–Doolittle scale](https://web.expasy.org/protscale/pscale/Hydropath.Doolittle.html) · [Measured protein pKa values](https://pmc.ncbi.nlm.nih.gov/articles/PMC2708032/)
 - Section 6 prints the extended residue CSV, annotated VTP, and versioned manifest paths. Chemistry-only updates reuse checksum-verified baseline exposure and geometry, including Milestone 1 checkpoints with matching dependencies. The VTP includes category labels for its integer codes. `surface/atoms.csv` resolves VTP `atom_id` values, and `surface/validation.json` holds the original geometric checks.
 
+## AlphaFold Server protein complex analysis
+
+Open [protein_complex_analysis.ipynb](protein_complex_analysis.ipynb) to validate an existing AlphaFold Server protein-only job. The notebook checks the submitted and modeled sequences, preserves model rank and directed PAE associations, and exports model, chain, and token tables with provenance. The workflow accepts an original ZIP or an extracted directory. Put private inputs under the ignored root `inputs/` directory. Generated runs go under `runs/alphafold3/`. [Complex quick start](QUICKSTART.md#alphafold-server-complex-analysis)
+
+Milestone 1 supports Server dialect v3 and standard protein chains. Complex rendering, interface geometry, and experimental validation are planned separately. AlphaFold Server output and derivatives are subject to the Server output terms. The workflow preserves the bundled notice and leaves source coordinates and confidence files intact. [AlphaFold Server output terms](https://alphafoldserver.com/output-terms)
+
 ## Project layout
 
 - `src/`: reusable scientific algorithms, rendering, archival utilities, and notebook-facing workflow orchestration.

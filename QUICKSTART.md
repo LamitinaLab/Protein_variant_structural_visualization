@@ -1,5 +1,17 @@
 # Protein structural correspondence: quick start
 
+## AlphaFold Server complex analysis
+
+1. Place a completed Server ZIP or its extracted directory under `inputs/AlphaFold3/`. Supply one Server v3 job request and its ranked `model_<N>.cif`, `summary_confidences_<N>.json`, and `full_data_<N>.json` triplets. Nested directories are supported. The importer inventories bundled terms, MSAs, and template files. Local AlphaFold 3 output uses a different layout.
+2. Open `protein_complex_analysis.ipynb` with the project kernel. Set `INPUT_PATH` and a unique `RUN_ID`. `CHAIN_NAMES` and `EXPECTED_ACCESSIONS` are optional mappings keyed by mmCIF label chain ID. `UNIPROT_RECORDS` supplies local canonical UniProt JSON records keyed by accession. If a record is unavailable, the notebook reports submitted-sequence validation separately from canonical validation.
+3. Run all four sections in order. The output directory contains `model_confidence.csv`, `chain_sequences.csv`, `token_mapping.csv`, `input_inventory.csv`, `validation.json`, `manifest.json`, and the original bundled terms if available. Matching run IDs reuse a checksum-verified export. Use a new run ID for changed inputs or settings.
+
+Server ranks use the zero-based filename index. pTM reports predicted global accuracy, ipTM describes relative chain placement, and atomic pLDDT describes local model confidence. Confidence and predicted contact probabilities describe the model. They do not establish an experimental interaction or affinity. PAE is directed and measured in Å. In `token_mapping.csv` the zero-based `token_index` is the corresponding row or column of the original full-data matrix. Columns identify the label chain, entity, label and author residue numbers, insertion code, and observed status.
+
+The parser preserves the full confidence matrices in memory and checks the JSON atomic confidence order against the mmCIF chain order and per-atom pLDDT. This Server export lacks explicit atom IDs in the JSON. The equality checks allow the observed 0.10-point format difference and retain both original readings. The original files remain the unmodified source for later visualization. An omitted final model cannot be detected from the file sequence alone if the job does not declare a model count. Use the original results for noncommercial academic analysis under the applicable terms. [Server confidence documentation](https://www.ebi.ac.uk/training/online/courses/alphafold/alphafold-3-and-alphafold-server/alphafold-server-your-gateway-to-alphafold-3/interpreting-results-from-alphafold-server/) · [Output terms](https://alphafoldserver.com/output-terms)
+
+## Structural correspondence workflow
+
 1. Open `protein_variant_visualization.ipynb` in VS Code. Select the **Protein variants (.venv Python 3.12)** kernel. On a new machine, install `requirements.txt` into that environment.
 2. Copy `configs/template.yaml` to a new file in `configs/`. Enter the two genes, UniProt accessions, variants, and numbering convention. Set `CONFIG_FILE` in notebook section 1 to that file. Execute section 1 and check the interpreted site summary.
 3. Execute sections 2 and 3. Retrieval validates every human reference amino acid; analysis performs shared protein-pair work once and site-specific work once per unique residue. Read `analysis/summary.md`, `site_comparison.csv`, and `substitution_interpretation.csv`.
