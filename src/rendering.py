@@ -33,11 +33,11 @@ def secondary_structure(protein):
     return values
 
 
-def ribbon_segment(ca, carbonyl, sse, cfg):
+def ribbon_segment(ca, carbonyl, sse, cfg, *, samples_per_interval=6, ring_sides=12):
     """Continuous ribbon/tube with beta arrowheads and carbonyl-informed frames."""
     n = len(ca)
     knots = np.arange(n, dtype=float)
-    u = np.linspace(0, n-1, (n-1)*6+1)
+    u = np.linspace(0, n-1, (n-1)*samples_per_interval+1)
     curve = CubicSpline(knots, ca, axis=0)
     points, tangent = curve(u), unit(curve(u, 1))
     orient = carbonyl.copy()
@@ -71,7 +71,7 @@ def ribbon_segment(ca, carbonyl, sse, cfg):
             fraction = (u[arrow]-(end-1.4))/1.75
             widths[arrow] = cfg.strand_width*(1.8*(1-fraction)+0.06)
             heights[arrow] = cfg.ribbon_thickness
-    theta = np.linspace(0,2*np.pi,12,endpoint=False)
+    theta = np.linspace(0,2*np.pi,ring_sides,endpoint=False)
     ring = (points[:,None,:] + widths[:,None,None]*np.cos(theta)[None,:,None]*width_axis[:,None,:]
             + heights[:,None,None]*np.sin(theta)[None,:,None]*normal[:,None,:])
     count = len(theta)
@@ -104,7 +104,7 @@ def cartoon(protein,cfg):
     return mesh, sse, len(cuts)
 
 
-def residue_mesh(residue,cfg):
+def residue_mesh(residue,cfg, *, atom_color=None):
     atoms = [a for a in residue if a.element != 'H' and
              (not cfg.sidechain_only or a.name not in ('N','CA','C','O','OXT'))]
     # Glycine has no heavy side chain.  Keep it visible with its real
@@ -117,11 +117,21 @@ def residue_mesh(residue,cfg):
     vdw = dict(C=1.70,N=1.55,O=1.52,S=1.80)
     pieces = [pv.Sphere(radius=cfg.atom_radius*vdw.get(a.element,1.7)/1.7,
                         center=a.coord,theta_resolution=16,phi_resolution=16) for a in atoms]
+    if atom_color is not None:
+        for mesh, atom in zip(pieces, atoms, strict=True):
+            mesh.cell_data['display_rgb'] = np.tile(np.asarray(atom_color(atom), dtype=np.uint8), (mesh.n_cells, 1))
     for i,a in enumerate(atoms):
         for b in atoms[i+1:]:
             distance = np.linalg.norm(a.coord-b.coord)
             if 0.4 < distance <= covalent.get(a.element,0.76)+covalent.get(b.element,0.76)+0.4:
-                pieces.append(pv.Line(a.coord,b.coord).tube(radius=cfg.stick_radius,n_sides=10))
+                if atom_color is None:
+                    pieces.append(pv.Line(a.coord,b.coord).tube(radius=cfg.stick_radius,n_sides=10))
+                else:
+                    midpoint = (a.coord + b.coord) / 2
+                    for atom in (a, b):
+                        mesh = pv.Line(atom.coord, midpoint).tube(radius=cfg.stick_radius, n_sides=12, capping=False)
+                        mesh.cell_data['display_rgb'] = np.tile(np.asarray(atom_color(atom), dtype=np.uint8), (mesh.n_cells, 1))
+                        pieces.append(mesh)
     return pv.merge(pieces,merge_points=False)
 
 

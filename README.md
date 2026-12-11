@@ -16,9 +16,9 @@ Open [protein_surface_analysis.ipynb](protein_surface_analysis.ipynb) with the p
 
 ## AlphaFold Server protein complex analysis
 
-Open [protein_complex_analysis.ipynb](protein_complex_analysis.ipynb) to validate an existing AlphaFold Server protein-only job. The notebook checks the submitted and modeled sequences, preserves model rank and directed PAE associations, and exports model, chain, and token tables with provenance. The workflow accepts an original ZIP or an extracted directory. Put private inputs under the ignored root `inputs/` directory. Generated runs go under `runs/alphafold3/`. [Complex quick start](QUICKSTART.md#alphafold-server-complex-analysis)
+Open [protein_complex_analysis.ipynb](protein_complex_analysis.ipynb) to analyze an existing AlphaFold Server protein-only job from its ZIP or extracted directory. The notebook validates sequences and confidence mappings, plots directional PAE, and locates geometric heavy-atom contacts across chain instances. The optional 3D viewer supports rank switching, independent chain controls, and residue close-ups. Static figures and checksum-verified tables are exported to `runs/alphafold3/`. Put private inputs under the ignored root `inputs/` directory. [Complex quick start](QUICKSTART.md#alphafold-server-complex-analysis)
 
-Milestone 1 supports Server dialect v3 and standard protein chains. Complex rendering, interface geometry, and experimental validation are planned separately. AlphaFold Server output and derivatives are subject to the Server output terms. The workflow preserves the bundled notice and leaves source coordinates and confidence files intact. [AlphaFold Server output terms](https://alphafoldserver.com/output-terms)
+The workflow supports Server dialect v3 and standard protein chains. Interface contacts describe proximity in predicted coordinates. AlphaFold Server output and derivatives are subject to the Server output terms. The workflow preserves the bundled notice and original coordinates and confidence values. [AlphaFold Server output terms](https://alphafoldserver.com/output-terms)
 
 ## Project layout
 
